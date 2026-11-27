@@ -19,6 +19,7 @@ const retiredUnitsByPublication = new Map([
 const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const publishedDate = publishedSitemap.publishedAt.slice(0, 10);
 const crawlLinksUpdatedAt = "2026-11-13";
+const saleRecordUpdatedAt = "2026-11-27";
 type Entry = { path: string; lastmod: string };
 const sections = new Map<string, Entry[]>();
 sections.set("/sitemap-static.xml", getStaticSitemapEntries());
@@ -28,11 +29,11 @@ const entriesByPath = new Map<string, SitemapRecord>();
 
 function addSection(path: string, records: SitemapRecord[]) {
   if (!records.length) return;
-  sections.set(path, records.map(([path, lastmod]) => ({
-    path,
-    lastmod: (path === "/browse/ny" || path.startsWith("/neighborhood/")) && lastmod < crawlLinksUpdatedAt
-      ? crawlLinksUpdatedAt : lastmod,
-  })));
+  sections.set(path, records.map(([path, lastmod]) => {
+    const updated = /^\/(?:unit|properties)\//.test(path) ? saleRecordUpdatedAt
+      : path === "/browse/ny" || path.startsWith("/neighborhood/") ? crawlLinksUpdatedAt : lastmod;
+    return { path, lastmod: lastmod > updated ? lastmod : updated };
+  }));
   for (const record of records) entriesByPath.set(record[0], record);
 }
 
@@ -126,6 +127,9 @@ export function getPublishedPageFallback(pathname: string, search: string): Page
   const [path, , label, salePrice, saleDate] = record;
   const zip = label.match(labelZip)?.[1];
   const zipReport = zip && `/neighborhood/${zip}?geoType=zip`;
+  const related = zip && salePrice && saleDate
+    ? publishedSalesForZip(zip).slice(0, 5).filter(other => other.path !== path).slice(0, 4)
+    : [];
   const sale = salePrice && saleDate
     ? `A verified sale was recorded for ${price.format(salePrice)} on ${saleDate}.`
     : "Explore published NYC property records and recorded sales for this area.";
@@ -134,10 +138,14 @@ export function getPublishedPageFallback(pathname: string, search: string): Page
     h1: label,
     description: `${label}. ${sale}`.slice(0, 158),
     canonicalPath: path,
+    lastTransfer: salePrice && saleDate ? { salePrice, saleDate } : undefined,
     ogType: "website",
     bodyHtml: `<p>${escapeSitemapXml(sale)}</p><p>NYC public records, published ${publishedDate}. ` +
       `<a href="/methodology/data-coverage">Data coverage and sources</a></p>` +
       (zipReport && entriesByPath.has(zipReport)
-        ? `<p><a href="${zipReport}">More published sales in ZIP ${zip}</a></p>` : ""),
+        ? `<p><a href="${zipReport}">More published sales in ZIP ${zip}</a></p>` : "") +
+      (related.length ? `<section><h2>Other recorded sales in ZIP ${zip}</h2><ul>` +
+        related.map(other => `<li><a href="${escapeSitemapXml(other.path)}">${escapeSitemapXml(other.label)}</a> · ${price.format(other.price)} · ${escapeSitemapXml(other.date)}</li>`).join("") +
+        "</ul></section>" : ""),
   };
 }

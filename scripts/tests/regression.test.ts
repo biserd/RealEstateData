@@ -195,7 +195,7 @@ test("free tool landing pages have indexable server metadata and sitemap entries
 
 test("the published sitemap serves a unique canonical inventory without a database connection", async () => {
   const { getSitemapXml, getPublishedPageFallback, isRetiredPublishedPath, publishedSitemap } = await import("../../server/publishedSitemaps");
-  const { publishedHomepageSnapshot } = await import("../../server/publishedHomepageSnapshot");
+  const { publishedHomepageSnapshot } = await import("../../shared/publishedHomepageSnapshot");
   const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const index = getSitemapXml("/sitemap.xml")!;
   assert.match(index, /<sitemapindex\b/);
@@ -228,6 +228,26 @@ test("the published sitemap serves a unique canonical inventory without a databa
   assert.equal(listed.has("https://realtorsdashboard.com/login"), false);
   assert.equal(getSitemapXml("/sitemap-units-999.xml"), undefined);
   assert.equal(getPublishedPageFallback("/unit/unpublished-record", ""), undefined);
+});
+
+test("published sale HTML retains the address, sale and local links when D1 is unavailable", async () => {
+  const { getPublishedPageFallback, publishedSalesForZip, publishedSitemap } = await import("../../server/publishedSitemaps");
+  const sample = publishedSitemap.units.find(([, , label, amount, date]) => {
+    const zip = label.match(/, (\d{5})$/)?.[1];
+    return zip && amount && date && publishedSalesForZip(zip).length > 1;
+  });
+  assert.ok(sample);
+  const [path, , label, amount, date] = sample;
+  const meta = getPublishedPageFallback(path, "");
+  assert.ok(meta);
+  const html = injectMetaTags('<div id="root"></div>', meta, "https://realtorsdashboard.com");
+  assert.ok(html.includes(`data-record-path="${path}"`));
+  assert.ok(html.includes(`data-sale-price="${amount}" data-sale-date="${date}"`));
+  assert.equal(meta.h1, label);
+  assert.ok(html.includes("$" + amount!.toLocaleString("en-US")));
+  assert.ok(html.includes("Other recorded sales in ZIP " + label.slice(-5)));
+  assert.ok(!html.includes(`href="${path}"`));
+  assert.ok(!injectMetaTags('<div id="root"></div>', { ...meta, robots: "noindex" }, "").includes("data-record-path"));
 });
 
 test("every published property and unit has a crawlable link from its ZIP report", async () => {
@@ -388,7 +408,7 @@ test("manual dataset publication cannot leave a day-old browser API response", (
 test("homepage statistics use published, precisely labeled counts behind the edge cache", () => {
   const homepage = readFileSync(new URL("../../client/src/pages/Landing.tsx", import.meta.url), "utf8");
   const storage = readFileSync(new URL("../../server/storage.ts", import.meta.url), "utf8");
-  const snapshot = readFileSync(new URL("../../server/publishedHomepageSnapshot.ts", import.meta.url), "utf8");
+  const snapshot = readFileSync(new URL("../../shared/publishedHomepageSnapshot.ts", import.meta.url), "utf8");
   const routes = readFileSync(new URL("../../server/routes.ts", import.meta.url), "utf8");
   const worker = readFileSync(new URL("../../server/worker.ts", import.meta.url), "utf8");
   const transport = readFileSync(new URL("../../client/src/lib/apiTransport.ts", import.meta.url), "utf8");

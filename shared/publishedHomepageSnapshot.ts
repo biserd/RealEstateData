@@ -1,4 +1,4 @@
-import type { HomepageStats } from "../shared/homepageStats";
+import type { HomepageStats } from "./homepageStats";
 
 // Verified against production D1 for the November 11 manual publication.
 // Refresh this snapshot with each manually published dataset. The version check

@@ -99,7 +99,7 @@ requests discovery; Google still decides whether and when each page is indexed.
 For each requested refresh: run `data:audit`, acquire the selected source
 partitions, build a candidate, review its quality and freshness report, and use
 the separate publication confirmation only after approval. After publication,
-update the version and verified counts in `server/publishedHomepageSnapshot.ts`,
+update the version and verified counts in `shared/publishedHomepageSnapshot.ts`,
 run `npm run data:sitemaps` against production with `D1_REMOTE=1` and
 `DATABASE_ENV=production`, and commit the resulting sitemap snapshot.
 Deploy the Worker, run

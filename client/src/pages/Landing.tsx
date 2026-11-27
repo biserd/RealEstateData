@@ -16,6 +16,7 @@ import { generateOpportunitySlug } from "@/lib/propertySlug";
 import { SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { useEffect, useRef, useState } from "react";
 import type { HomepageStats } from "@shared/homepageStats";
+import { publishedHomepageSnapshot } from "@shared/publishedHomepageSnapshot";
 import { homepageMarketCopy } from "@shared/homepageMarketCopy";
 
 function useNearViewport() {
@@ -86,7 +87,7 @@ export default function Landing() {
   const opportunitiesSection = useNearViewport();
   const trendingSection = useNearViewport();
   
-  const { data: homepageStats, isLoading: statsQueryLoading, isError: statsError, refetch: refetchStats } = useQuery<HomepageStats>({
+  const { data: refreshedStats } = useQuery<HomepageStats>({
     queryKey: ["/api/stats/homepage"],
     enabled: statsSection.near,
     refetchInterval: (query) => query.state.status === "error" ? 30_000 : false,
@@ -148,7 +149,7 @@ export default function Landing() {
     refetchInterval: (query) => query.state.status === "error" ? 30_000 : false,
   });
 
-  const statsLoading = statsQueryLoading || (!statsSection.near && !homepageStats);
+  const homepageStats = refreshedStats ?? publishedHomepageSnapshot;
   const opportunitiesLoading = opportunitiesQueryLoading || (!opportunitiesSection.near && !topOpportunities);
   const trendingLoading = trendingQueryLoading || (!trendingSection.near && !trendingAreas);
 
@@ -223,7 +224,7 @@ export default function Landing() {
     },
   ];
 
-  const realStats = homepageStats ? [
+  const realStats = [
     { 
       value: formatNumber(homepageStats.saleBackedUnits),
       label: "Sale-Backed Units",
@@ -250,7 +251,7 @@ export default function Landing() {
       label: "Active Approved Feeds",
       icon: <Database className="h-5 w-5" />,
     },
-  ] : [];
+  ];
 
   return (
     <>
@@ -349,38 +350,11 @@ export default function Landing() {
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <div className="mb-4 text-center">
               <h2 className="text-lg font-semibold text-muted-foreground">NYC recorded-sales publication</h2>
-              {homepageStats && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {homepageStats.snapshotStatus === "last_known" ? "Last verified market snapshot published " : "Current market snapshot published "}
+                  {!refreshedStats || homepageStats.snapshotStatus === "last_known" ? "Last verified market snapshot published " : "Current market snapshot published "}
                   {new Date(homepageStats.publishedAt).toLocaleDateString("en-US", { timeZone: "America/New_York", year: "numeric", month: "long", day: "numeric" })}
                 </p>
-              )}
             </div>
-            {statsError && !homepageStats ? (
-              <div className="rounded-lg border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
-                NYC publication counts are temporarily unavailable.
-                <Button variant="outline" size="sm" className="ml-3" onClick={() => void refetchStats()}>Retry</Button>
-              </div>
-            ) : statsLoading ? (
-              <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="text-center relative">
-                    {i === 1 && (
-                      <div className="absolute -top-2 left-1/2 -translate-x-1/2">
-                        <Badge className="bg-emerald-500 hover:bg-emerald-500 text-white text-xs animate-pulse opacity-60 pointer-events-none select-none" aria-hidden>Verified</Badge>
-                      </div>
-                    )}
-                    <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-muted animate-pulse" />
-                    <p className="text-2xl font-bold md:text-3xl">
-                      <span className="inline-block h-8 w-16 bg-muted rounded animate-pulse" aria-hidden />
-                    </p>
-                    <p className="text-xs text-muted-foreground md:text-sm">
-                      <span className="inline-block h-4 w-20 bg-muted rounded animate-pulse" aria-hidden />
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
               <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
                 {realStats.map((stat) => (
                   <div key={stat.label} className={`text-center ${stat.highlight ? "relative" : ""}`}>
@@ -399,12 +373,9 @@ export default function Landing() {
                   </div>
                 ))}
               </div>
-            )}
-            {homepageStats && (
               <p className="mt-5 text-center text-xs text-muted-foreground">
                 These counts describe the NYC publication. Recorded-sale rows include transactions awaiting a match to a public property or unit.
               </p>
-            )}
           </div>
         </section>
 

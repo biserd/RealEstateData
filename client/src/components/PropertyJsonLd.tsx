@@ -3,10 +3,11 @@ import type { Property } from "@shared/schema";
 
 interface PropertyJsonLdProps {
   property: Property;
+  description: string;
   compsCount?: number;
 }
 
-export function PropertyJsonLd({ property, compsCount }: PropertyJsonLdProps) {
+export function PropertyJsonLd({ property, description, compsCount }: PropertyJsonLdProps) {
   useEffect(() => {
     const normalizedType = (property.propertyType || "").toLowerCase();
     const schemaType = normalizedType.includes("condo") || normalizedType.includes("coop") || normalizedType.includes("apartment")
@@ -19,7 +20,7 @@ export function PropertyJsonLd({ property, compsCount }: PropertyJsonLdProps) {
       "@context": "https://schema.org",
       "@type": schemaType,
       name: property.address || "Property",
-      description: `${property.propertyType} in ${property.city}, ${property.state}. ${property.beds || 0} beds, ${property.baths || 0} baths${property.sqft ? `, ${property.sqft.toLocaleString()} sqft` : ""}.`,
+      description,
       url: typeof window !== "undefined" ? window.location.href : undefined,
 
       address: {
@@ -106,7 +107,7 @@ export function PropertyJsonLd({ property, compsCount }: PropertyJsonLdProps) {
         existingScript.remove();
       }
     };
-  }, [property, compsCount]);
+  }, [property, description, compsCount]);
 
   return null;
 }

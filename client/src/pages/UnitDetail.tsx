@@ -32,12 +32,12 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NearbySchools } from "@/components/NearbySchools";
 import { PropertyBreadcrumbs, BuildingContext } from "@/components/BuildingContext";
-import { PageNarrative } from "@/components/PageNarrative";
+import { PublishedRecordFallback, publishedUnitTransfer } from "@/components/PublishedRecordFallback";
 import { PageFaq, buildUnitFaq } from "@/components/PageFaq";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ScoreDriversList, type ScoreDriver } from "@/components/ScoreDriversList";
 import { Button } from "@/components/ui/button";
 import { Crown, Lock } from "lucide-react";
@@ -594,7 +594,7 @@ export default function UnitDetail() {
   // Use the resolved unitBbl for subsequent queries
   const resolvedUnitBbl = unit?.unitBbl;
 
-  const { data: salesData } = useQuery<{ sales: UnitSale[]; count: number }>({
+  const { data: salesData, isError: salesError } = useQuery<{ sales: UnitSale[]; count: number }>({
     queryKey: ["/api/units", resolvedUnitBbl, "sales"],
     queryFn: async () => {
       const res = await fetch(`/api/units/${resolvedUnitBbl}/sales`);
@@ -629,20 +629,20 @@ export default function UnitDetail() {
 
   if (isLoading) {
     return (
-      <AppLayout>
+      <PublishedRecordFallback><AppLayout>
         <div className="container max-w-6xl mx-auto px-4 py-6">
           <LoadingState type="skeleton-details" />
         </div>
-      </AppLayout>
+      </AppLayout></PublishedRecordFallback>
     );
   }
 
-  if (error || !unit) {
+  if (!unit) {
     const status = (error as Error & { status?: number } | null)?.status;
     const missing = status === 404;
     const rateLimited = status === 429;
     return (
-      <AppLayout>
+      <PublishedRecordFallback><AppLayout>
         <div className="container max-w-6xl mx-auto px-4 py-6">
           <EmptyState
             icon={<Home className="h-12 w-12" />}
@@ -653,19 +653,24 @@ export default function UnitDetail() {
                 ? "Please wait a minute and try again."
                 : "The unit could not be loaded right now. Please refresh and try again."}
           />
+          {!missing && <a className="underline" href={`/unit/${encodeURIComponent(idOrSlug || "")}`}>Open published record</a>}
         </div>
-      </AppLayout>
+      </AppLayout></PublishedRecordFallback>
     );
   }
 
-  const lastSale = salesData?.sales?.[0];
+  const lastSale = salesData?.sales?.[0] ?? (!salesData ? publishedUnitTransfer() : undefined);
   const unitTypeLabel = unitTypeLabels[unit.unitTypeHint || "residential"] || "Unit";
   const unitTitle = unit.unitDesignation 
     ? unit.unitDesignation 
     : unit.unitBbl.slice(-4);
 
   const seoTitle = `${unit.unitDisplayAddress || (unit.buildingDisplayAddress + ", " + unitTitle)} | ${unit.borough || "NYC"} Condo | Realtors Dashboard`;
-  const seoDescription = `View ${unitTitle} at ${unit.buildingDisplayAddress || "NYC"}: sales history, market analysis, and AI-powered investment insights. ${unit.borough ? `Located in ${unit.borough}` : ""} ${unit.zipCode ? `ZIP ${unit.zipCode}` : ""}.`;
+  const seoDescription = [
+    `Published condo record for ${unit.unitDisplayAddress || unit.buildingDisplayAddress || unitTitle}.`,
+    [unit.borough, unit.zipCode].filter(Boolean).join(" "),
+    lastSale && `Recorded sale: $${lastSale.salePrice.toLocaleString("en-US")} on ${lastSale.saleDate.slice(0, 10)}.`,
+  ].filter(Boolean).join(" ");
 
   return (
     <AppLayout>
@@ -763,7 +768,7 @@ export default function UnitDetail() {
                       <div className="p-3 rounded-md bg-muted/50">
                         <p className="text-xs text-muted-foreground">Sale Date</p>
                         <p className="text-sm" data-testid="text-header-sale-date">
-                          {format(new Date(lastSale.saleDate), "MMM yyyy")}
+                          {format(parseISO(lastSale.saleDate.slice(0, 10)), "MMM yyyy")}
                         </p>
                       </div>
                     </>
@@ -789,7 +794,6 @@ export default function UnitDetail() {
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
-                <PageNarrative kind="unit" refId={unit.unitBbl} />
                 <div className="grid md:grid-cols-2 gap-4">
                   <OpportunityScoreCard 
                     score={opportunityData?.opportunityScore ?? null}
@@ -933,11 +937,13 @@ export default function UnitDetail() {
                       Unit Sales History
                     </CardTitle>
                     <CardDescription>
-                      {salesData?.count || 0} recorded transaction{(salesData?.count || 0) !== 1 ? "s" : ""} for this unit
+                      {salesData && `${salesData.count} recorded transaction${salesData.count === 1 ? "" : "s"} for this unit`}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    {!salesData?.sales?.length ? (
+                    {!salesData ? (
+                      <p>{salesError ? "The transaction history could not be refreshed." : "Loading transaction history…"}</p>
+                    ) : !salesData.sales.length ? (
                       <p className="text-center text-muted-foreground py-8">
                         No recorded sales for this unit
                       </p>
@@ -964,7 +970,7 @@ export default function UnitDetail() {
                             </div>
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Calendar className="h-4 w-4" />
-                              {format(new Date(sale.saleDate), "MMM d, yyyy")}
+                              {format(parseISO(sale.saleDate.slice(0, 10)), "MMM d, yyyy")}
                             </div>
                           </div>
                         ))}
@@ -1009,7 +1015,7 @@ export default function UnitDetail() {
                     <PriceGate value={lastSale.salePrice} authenticated={isAuthenticated} />
                   </p>
                   <p className="text-sm text-muted-foreground" data-testid="text-last-sale-date">
-                    {format(new Date(lastSale.saleDate), "MMMM d, yyyy")}
+                    {format(parseISO(lastSale.saleDate.slice(0, 10)), "MMMM d, yyyy")}
                   </p>
                 </CardContent>
               </Card>

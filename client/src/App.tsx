@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { PublishedRecordFallback } from "@/components/PublishedRecordFallback";
 // Every route is lazy, including the auth boundary. The static HTML/CSS shell
 // paints immediately while only the selected page module is downloaded.
 const NotFound = lazy(() => import("@/pages/not-found"));
@@ -76,7 +77,7 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+        <PublishedRecordFallback><main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
           <div className="max-w-lg space-y-4 text-center">
             <h1 className="text-2xl font-semibold">This page could not load</h1>
             <p className="text-muted-foreground">
@@ -95,7 +96,7 @@ class AppErrorBoundary extends Component<
               </a>
             </div>
           </div>
-        </main>
+        </main></PublishedRecordFallback>
       );
     }
 
@@ -107,7 +108,7 @@ function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
-    <Suspense fallback={<RouteFallback />}>
+    <Suspense fallback={<PublishedRecordFallback><RouteFallback /></PublishedRecordFallback>}>
       <Switch>
         <Route path="/" component={isLoading || !isAuthenticated ? Landing : Home} />
         <Route path="/login" component={Login} />

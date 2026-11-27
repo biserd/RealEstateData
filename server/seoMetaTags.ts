@@ -6,7 +6,6 @@ import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, opportunityScoreDescription } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
-import { getCachedNarrative } from './narratives';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
 export { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
@@ -18,6 +17,7 @@ export interface PageMeta {
   canonicalPath: string;
   h1?: string;
   bodyHtml?: string;
+  lastTransfer?: { salePrice: number; saleDate: string };
   jsonLd?: Record<string, any> | Record<string, any>[];
   robots?: string;
 }
@@ -160,7 +160,7 @@ const DEFAULT_META: PageMeta = {
 
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
-  '/': '2026-11-15',
+  '/': '2026-11-27',
   '/about': '2026-11-16',
   '/faq': '2026-11-16',
   '/developers': marketingUpdatedOn,
@@ -742,16 +742,6 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
       <ul>${factsList}</ul>
     `;
 
-    // Crawls never trigger model spend. Render only a fresh, cached narrative.
-    const cachedNarrative = await getCachedNarrative('unit', row.unit_bbl);
-    const narrativeHtml = cachedNarrative?.fresh && cachedNarrative.narrative
-      && (!row.published_at || cachedNarrative.generatedAt >= new Date(row.published_at))
-      ? `<h2>Property analysis</h2>${cachedNarrative.narrative
-          .split(/\n\n+/)
-          .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
-          .join('')}`
-      : '';
-
     // Build a small set of grounded FAQs from the same data. These render as
     // a definition list in the crawlable body AND as matching FAQPage JSON-LD.
     const faqs: Array<{ q: string; a: string }> = [];
@@ -799,7 +789,7 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
           .join('')}</dl>`
       : '';
 
-    const bodyHtml = `${intro}${narrativeHtml}${unitSalesHtml}${buildingSalesHtml}${buildingStatsHtml}${siblingsHtml}${faqHtml}${relatedLinksHtml}`;
+    const bodyHtml = `${intro}${unitSalesHtml}${buildingSalesHtml}${buildingStatsHtml}${siblingsHtml}${faqHtml}${relatedLinksHtml}`;
 
     // Richer JSON-LD: Residence with floorSize/numberOfRooms + Place containedInPlace.
     const residenceJsonLd: Record<string, any> = {
@@ -857,6 +847,8 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
       description,
       ogType: 'website',
       canonicalPath: canonicalUnitPath,
+      lastTransfer: priceNum && lastSale?.sale_date
+        ? { salePrice: priceNum, saleDate: String(lastSale.sale_date).slice(0, 10) } : undefined,
       h1: displayAddress,
       bodyHtml,
       jsonLd: jsonLdArr,
@@ -1041,15 +1033,6 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
       ${factsHtml ? `<ul>${factsHtml}</ul>` : ''}
     `;
 
-    const cachedNarrative = await getCachedNarrative('property', row.id);
-    const narrativeHtml = cachedNarrative?.fresh && cachedNarrative.narrative
-      && (!row.published_at || cachedNarrative.generatedAt >= new Date(row.published_at))
-      ? `<h2>Property analysis</h2>${cachedNarrative.narrative
-          .split(/\n\n+/)
-          .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
-          .join('')}`
-      : '';
-
     const propFaqs: Array<{ q: string; a: string }> = [];
     if (lastSalePriceNum && lastSaleDate) {
       propFaqs.push({
@@ -1096,7 +1079,7 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
           .join('')}</dl>`
       : '';
 
-    const bodyHtml = `${intro}${narrativeHtml}${salesHtml}${neighborhoodHtml}${compsHtml}${propFaqHtml}${relatedLinksHtml}`;
+    const bodyHtml = `${intro}${salesHtml}${neighborhoodHtml}${compsHtml}${propFaqHtml}${relatedLinksHtml}`;
 
     const jsonLd: Record<string, any> = {
       '@context': 'https://schema.org',
@@ -1662,8 +1645,14 @@ export function injectMetaTags(html: string, meta: PageMeta, baseUrl: string): s
 
   if (meta.h1 || meta.bodyHtml) {
     const h1Html = meta.h1 ? `<h1>${escapeHtml(meta.h1)}</h1>` : '';
-    const initialContent = `<main id="seo-content" style="max-width:760px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.5;">${h1Html}${meta.bodyHtml || ''}</main>`;
-    html = html.replace('<div id="root"></div>', `<div id="root">${initialContent}</div>`);
+    const record = !meta.robots && /^\/(?:unit|properties)\//.test(meta.canonicalPath);
+    let recordPath = record ? ` data-record-path="${escapeAttr(meta.canonicalPath)}"` : '';
+    if (record && meta.lastTransfer) {
+      recordPath += ` data-sale-price="${meta.lastTransfer.salePrice}" data-sale-date="${escapeAttr(meta.lastTransfer.saleDate)}"`;
+    }
+    const navigation = record ? '<nav aria-label="Public records"><a href="/">Realtors Dashboard</a> · <a href="/browse/ny">NYC sale records</a></nav>' : '';
+    const initialContent = `<main id="seo-content"${recordPath} class="prose dark:prose-invert" style="max-width:760px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.5;">${navigation}${h1Html}${meta.bodyHtml || ''}</main>`;
+    html = html.replace('<div id="root"></div>', () => `<div id="root">${initialContent}</div>`);
   }
 
   return html;

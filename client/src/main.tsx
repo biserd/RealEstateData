@@ -10,7 +10,7 @@ if (root.hasAttribute("data-ssr-home")) {
   // The HTML remains visible while these modules download on a cold visit.
   Promise.all([import("./pages/Landing"), import("./components/ui/toaster")])
     .then(() => hydrateRoot(root, <App />))
-    .catch(() => createRoot(root).render(<App />));
+    .catch(error => console.error("Homepage interactivity could not start", error));
 } else {
   createRoot(root).render(<App />);
 }

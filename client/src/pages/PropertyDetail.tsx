@@ -51,10 +51,10 @@ import { NycDeepInsights } from "@/components/NycDeepInsights";
 import { NearbySchools } from "@/components/NearbySchools";
 import { PropertyAIInsights } from "@/components/PropertyAIInsights";
 import { BuildingSalesHistory } from "@/components/BuildingSalesHistory";
-import { PageNarrative } from "@/components/PageNarrative";
+import { PublishedRecordFallback } from "@/components/PublishedRecordFallback";
 import { PageFaq, buildPropertyFaq } from "@/components/PageFaq";
 import { PropertyCard } from "@/components/PropertyCard";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -235,7 +235,7 @@ export default function PropertyDetail() {
     return extractPropertyIdFromSlug(slug);
   }, [slug]);
 
-  const { data: property, isLoading } = useQuery<PropertyWithDetails>({
+  const { data: property, isLoading, error, refetch } = useQuery<PropertyWithDetails>({
     queryKey: ["/api/properties", id],
     enabled: !!id,
   });
@@ -426,16 +426,24 @@ export default function PropertyDetail() {
 
   if (isLoading) {
     return (
-      <AppLayout>
+      <PublishedRecordFallback><AppLayout>
         <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
           <LoadingState type="skeleton-details" />
         </div>
-      </AppLayout>
+      </AppLayout></PublishedRecordFallback>
     );
   }
 
   if (!property) {
-    return <PropertyNotFoundPage slug={slug || ""} />;
+    return <PublishedRecordFallback>
+      {!id || (error instanceof ApiError && error.status === 404)
+        ? <PropertyNotFoundPage slug={slug || ""} />
+        : <AppLayout><section className="container py-8">
+            <h1>Property details are temporarily unavailable</h1>
+            <Button onClick={() => void refetch()}>Retry</Button>
+            <a className="ml-4 underline" href={`/properties/${encodeURIComponent(slug || "")}`}>Open published record</a>
+          </section></AppLayout>}
+    </PublishedRecordFallback>;
   }
 
   const formatPrice = (price: number | null) => {
@@ -453,6 +461,7 @@ export default function PropertyDetail() {
       month: "long",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     }).format(new Date(date));
   };
 
@@ -469,32 +478,15 @@ export default function PropertyDetail() {
     }
   };
 
-  const mockScoreBreakdown: OpportunityScoreBreakdown = property.scoreBreakdown || {
-    overall: property.opportunityScore || 0,
-    mispricing: 78,
-    confidence: 85,
-    liquidity: 72,
-    risk: 68,
-    valueAdd: 65,
-    explanations: [
-      "Priced 12% below segment median for 3BR SFH in this ZIP",
-      "Strong comp coverage with 8 recent sales within 0.5 miles",
-      "Recent permit activity suggests value-add potential",
-    ],
-    evidence: [
-      { type: "comp", id: "c1", description: "123 Main St sold for $485K (similar sqft)" },
-      { type: "comp", id: "c2", description: "456 Oak Ave sold for $510K (similar age)" },
-      { type: "market", id: "m1", description: "ZIP 11201 median: $525K" },
-    ],
-  };
-
   const fullAddress = formatFullAddress(property);
   const seoTitle = property.address 
     ? `${fullAddress} - Property Details`
     : "Property Details";
-  const seoDescription = property.address
-    ? `View details for ${fullAddress}. ${property.beds || 0} beds, ${property.baths || 0} baths, ${property.sqft?.toLocaleString() || 'N/A'} sqft. ${property.lastSalePrice ? `Last sold for ${formatPrice(property.lastSalePrice)}.` : ''} Opportunity score: ${property.opportunityScore || 'N/A'}/100.`
-    : "View detailed property information including pricing, comparable sales, market analysis, and opportunity scoring.";
+  const seoDescription = [
+    `Published property record for ${fullAddress}.`,
+    property.lastSalePrice && `Last recorded sale: ${formatPrice(property.lastSalePrice)}${property.lastSaleDate ? " on " + formatDate(property.lastSaleDate) : ""}.`,
+    property.sqft && `Recorded floor area: ${property.sqft.toLocaleString("en-US")} square feet.`,
+  ].filter(Boolean).join(" ");
 
   return (
     <>
@@ -503,7 +495,7 @@ export default function PropertyDetail() {
         description={seoDescription}
         canonicalUrl={`https://realtorsdashboard.com${getPropertyUrl(property)}`}
       />
-      <PropertyJsonLd property={property} compsCount={comps?.length} />
+      <PropertyJsonLd property={property} description={seoDescription} compsCount={comps?.length} />
       <BreadcrumbsJsonLd
         items={[
           { name: "Home", url: "/" },
@@ -744,7 +736,6 @@ export default function PropertyDetail() {
           </div>
 
           <TabsContent value="pricing" className="space-y-6">
-            <PageNarrative kind="property" refId={id!} />
             {isPropertyUnlocked ? (
               <>
                 <div className="grid gap-6 lg:grid-cols-2">
@@ -755,7 +746,7 @@ export default function PropertyDetail() {
                     <CardContent>
                       <OpportunityScore
                         score={property.opportunityScore || 0}
-                        breakdown={mockScoreBreakdown}
+                        breakdown={property.scoreBreakdown}
                         size="lg"
                         showBreakdown
                       />

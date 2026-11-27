@@ -64,7 +64,7 @@ import {
 import { inferTriStateFromZip } from "@shared/triStateGeography";
 import { publicPropertyPageSql, publicRecordedSaleSql, publicUnitPageSql } from "./publicPageEligibility";
 import type { HomepageStats } from "../shared/homepageStats";
-import { publishedHomepageSnapshot } from "./publishedHomepageSnapshot";
+import { publishedHomepageSnapshot } from "../shared/publishedHomepageSnapshot";
 
 // A property is public only when it has enough real, traceable source data to
 // support a detail page. This intentionally excludes the legacy randomly

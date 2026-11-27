@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import React from "react";
 import { renderToPipeableStream } from "react-dom/server";
 import { homepageMarketCopy } from "../shared/homepageMarketCopy";
+import { publishedHomepageSnapshot } from "../shared/publishedHomepageSnapshot";
 
 const projectRoot = process.cwd();
 const templatePath = join(projectRoot, "dist", "public", "index.html");
@@ -56,6 +57,11 @@ for (const { href } of [...homepageMarketCopy.markets, ...homepageMarketCopy.acc
 }
 
 const template = await readFile(templatePath, "utf8");
+for (const count of [publishedHomepageSnapshot.recordedSaleRows, publishedHomepageSnapshot.saleBackedUnits, publishedHomepageSnapshot.publicProperties]) {
+  if (!markup.includes(">" + count.toLocaleString("en-US") + "<")) {
+    throw new Error("Homepage HTML is missing a verified publication count");
+  }
+}
 const emptyRoot = '<div id="root"></div>';
 if (!template.includes(emptyRoot)) throw new Error("Vite homepage root marker is missing");
 const prerendered = template.replace(

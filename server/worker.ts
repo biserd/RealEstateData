@@ -6,7 +6,7 @@ import { handleMcpRequest, isMcpPath } from "./mcp";
 import { generatedDocumentResponse, routeSpecificDocumentTemplate } from "./documentResponse";
 import { dataMarketingHtml, findDataMarketingPage } from "./dataMarketingDocument";
 import { floridaDocument, floridaSitemap, floridaSitemapPath, isFloridaDocument } from "./floridaDocuments";
-import { publishedHomepageSnapshot } from "./publishedHomepageSnapshot";
+import { publishedHomepageSnapshot } from "../shared/publishedHomepageSnapshot";
 import { isTexasDocument, texasDocument, texasSitemapPath } from "./texasDocuments";
 import { housingBrowseRedirect, housingDocument, isHousingDocument } from "./usHousingDocuments";
 import { housingSearchPath, housingSitemapPath } from "./usHousingData";
@@ -319,7 +319,7 @@ async function resolveDocumentMeta(path: string, search: string, ctx: ExecutionC
   // Cache only the metadata from the shared publication, with no account or
   // request-header data. Keep a short TTL so eligibility changes take effect.
   const key = fallback && new Request(new URL(
-    `/_rd-public-metadata/${publishedSitemap.datasetVersionId}/${encodeURIComponent(fallback.canonicalPath)}`,
+    `/_rd-public-metadata/v2/${publishedSitemap.datasetVersionId}/${encodeURIComponent(fallback.canonicalPath)}`,
     "https://realtorsdashboard.com",
   ));
   const cache = (caches as unknown as { default: Cache }).default;

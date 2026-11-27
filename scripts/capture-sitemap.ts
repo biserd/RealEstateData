@@ -4,7 +4,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { db } from "../server/db";
 import { publicPropertyPageSql, publicUnitPageSql } from "../server/publicPageEligibility";
 import { getStaticSitemapEntries, propertySlug } from "../server/seoMetaTags";
-import { publishedHomepageSnapshot } from "../server/publishedHomepageSnapshot";
+import { publishedHomepageSnapshot } from "../shared/publishedHomepageSnapshot";
 import { SITEMAP_ORIGIN, type SitemapRecord, type SitemapSnapshot } from "../server/sitemapSnapshot";
 
 const target = "server/publishedSitemapSnapshot.json";
