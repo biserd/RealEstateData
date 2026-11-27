@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
+import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
 import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, opportunityScoreDescription } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
@@ -18,6 +19,7 @@ export interface PageMeta {
   h1?: string;
   bodyHtml?: string;
   lastTransfer?: { salePrice: number; saleDate: string };
+  deferInteractiveData?: boolean;
   jsonLd?: Record<string, any> | Record<string, any>[];
   robots?: string;
 }
@@ -161,11 +163,11 @@ const DEFAULT_META: PageMeta = {
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-27',
+  '/market-intelligence': '2026-11-27',
   '/about': '2026-11-16',
   '/faq': '2026-11-16',
   '/developers': marketingUpdatedOn,
   ...Object.fromEntries(marketingPages.map(page => [page.path, marketingUpdatedOn])),
-  '/market-intelligence': '2026-11-13',
   '/methodology/data-coverage': dataCoverage.reviewedOn,
 };
 
@@ -230,7 +232,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     ogType: 'website',
     canonicalPath: '/market-intelligence',
     h1: 'Market Intelligence',
-    bodyHtml: '<p>Pre-computed NYC recorded-sales statistics with sample size, source period, publication date, and methodology version. Updates are manually validated and published.</p><p><a href="/browse/ny">Browse published NYC ZIP reports and recorded sales</a>.</p>',
+    bodyHtml: `<p>The NYC publication dated ${publishedHomepageSnapshot.publishedAt.slice(0, 10)} covers ${publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets and ${publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units.</p><p><a href="/browse/ny">Browse NYC ZIP reports and recorded sales</a> or <a href="/housing-markets">compare housing indicators across all 50 states and Washington, DC</a>.</p>`,
   },
   '/investment-opportunities': {
     title: 'Investment Opportunities - Realtors Dashboard',
@@ -1645,13 +1647,15 @@ export function injectMetaTags(html: string, meta: PageMeta, baseUrl: string): s
 
   if (meta.h1 || meta.bodyHtml) {
     const h1Html = meta.h1 ? `<h1>${escapeHtml(meta.h1)}</h1>` : '';
-    const record = !meta.robots && /^\/(?:unit|properties)\//.test(meta.canonicalPath);
+    const record = !meta.robots && (/^\/(?:unit|properties)\//.test(meta.canonicalPath) || /^\/neighborhood\/\d{5}\?geoType=zip$/.test(meta.canonicalPath));
     let recordPath = record ? ` data-record-path="${escapeAttr(meta.canonicalPath)}"` : '';
     if (record && meta.lastTransfer) {
       recordPath += ` data-sale-price="${meta.lastTransfer.salePrice}" data-sale-date="${escapeAttr(meta.lastTransfer.saleDate)}"`;
     }
     const navigation = record ? '<nav aria-label="Public records"><a href="/">Realtors Dashboard</a> · <a href="/browse/ny">NYC sale records</a></nav>' : '';
-    const initialContent = `<main id="seo-content"${recordPath} class="prose dark:prose-invert" style="max-width:760px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.5;">${navigation}${h1Html}${meta.bodyHtml || ''}</main>`;
+    const openDashboard = record && meta.deferInteractiveData
+      ? '<button hidden type="button" data-open-dashboard class="mt-4 rounded-md bg-primary px-4 py-2 text-primary-foreground">Open interactive dashboard</button>' : '';
+    const initialContent = `<main id="seo-content"${recordPath} style="max-width:760px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.5;">${navigation}${h1Html}${meta.bodyHtml || ''}${openDashboard}</main>`;
     html = html.replace('<div id="root"></div>', () => `<div id="root">${initialContent}</div>`);
   }
 

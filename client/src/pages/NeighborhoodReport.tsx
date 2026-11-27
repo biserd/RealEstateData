@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/LoadingState";
+import { PublishedRecordFallback } from "@/components/PublishedRecordFallback";
 import { PublishedZipSales } from "@/components/PublishedMarketLinks";
 import { throwIfResNotOk } from "@/lib/queryClient";
 
@@ -207,7 +208,7 @@ export default function NeighborhoodReport() {
     enabled: !!geoId,
   });
 
-  const { data, isLoading, isError, isFetching, refetch } = useQuery<NeighborhoodReport>({
+  const { data, isLoading, isFetching, refetch } = useQuery<NeighborhoodReport>({
     queryKey: ["/api/neighborhood", geoId, "report", geoType],
     queryFn: async () => {
       const res = await fetch(`/api/neighborhood/${encodeURIComponent(geoId!)}/report?geoType=${encodeURIComponent(geoType)}`, {
@@ -223,17 +224,17 @@ export default function NeighborhoodReport() {
 
   if (isLoading) {
     return (
-      <AppLayout>
+      <PublishedRecordFallback><AppLayout>
         <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
           <LoadingState type="skeleton-details" />
         </div>
-      </AppLayout>
+      </AppLayout></PublishedRecordFallback>
     );
   }
 
-  if (isError || !data) {
+  if (!data) {
     return (
-      <AppLayout>
+      <PublishedRecordFallback><AppLayout>
         <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
           <p className="font-medium" data-testid="text-error">The neighborhood report is temporarily unavailable.</p>
           <p className="mt-2 text-sm text-muted-foreground">The data request failed after multiple attempts. This is not an empty-market result.</p>
@@ -248,7 +249,7 @@ export default function NeighborhoodReport() {
           </Link>
           {publishedZip && <PublishedZipSales zip={publishedZip} />}
         </div>
-      </AppLayout>
+      </AppLayout></PublishedRecordFallback>
     );
   }
 

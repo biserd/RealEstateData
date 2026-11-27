@@ -312,6 +312,9 @@ function protectDocumentResponse(request: Request, response: Response, cacheCont
   });
 }
 
+// An isolate can serve the manually verified publication while D1 recovers.
+// Unknown addresses still follow the eligibility and genuine 404/503 path.
+let retryDocumentDatabaseAfter = 0;
 async function resolveDocumentMeta(path: string, search: string, ctx: ExecutionContext) {
   const entityPage = seo.isDatabaseBackedPagePath(path);
   if (isRetiredPublishedPath(path)) return { metadata: null, entityPage, published: false, fallback: false };
@@ -327,6 +330,9 @@ async function resolveDocumentMeta(path: string, search: string, ctx: ExecutionC
     const hit = await cache.match(key).then((response) => response?.json<PageMeta>()).catch(() => undefined);
     if (hit) return { metadata: hit, entityPage, published: true, fallback: false };
   }
+  if (fallback && Date.now() < retryDocumentDatabaseAfter) {
+    return { metadata: fallback, entityPage, published: true, fallback: true };
+  }
   try {
     const metadata = await seo.getMetaForUrl(path + search);
     if (metadata && key && metadata.canonicalPath === fallback?.canonicalPath && !metadata.robots) {
@@ -336,6 +342,7 @@ async function resolveDocumentMeta(path: string, search: string, ctx: ExecutionC
     }
     return { metadata, entityPage, published: Boolean(key), fallback: false };
   } catch (error) {
+    if (String(error).includes("D1 DB is overloaded")) retryDocumentDatabaseAfter = Date.now() + 15_000;
     if (!fallback) throw error;
     return { metadata: fallback, entityPage, published: true, fallback: true };
   }
@@ -397,6 +404,7 @@ async function serveDocument(request: Request, ctx: ExecutionContext): Promise<R
       request,
       seo.injectMetaTags(html, {
         ...metadata,
+        deferInteractiveData: fallback,
         bodyHtml: (metadata.bodyHtml ?? "") + publishedCrawlLinks(canonicalPathname),
       }, "https://realtorsdashboard.com"),
       assetResponse.status,

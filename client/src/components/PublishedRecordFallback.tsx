@@ -7,7 +7,12 @@ const record = typeof document === "undefined"
   : document.querySelector<HTMLElement>("#root > main[data-record-path]");
 
 function currentRecord() {
-  return record && record.dataset.recordPath === window.location.pathname ? record : null;
+  if (!record) return null;
+  const canonical = new URL(record.dataset.recordPath!, window.location.origin);
+  const actual = new URL(window.location.href);
+  if (canonical.pathname !== actual.pathname) return null;
+  if (canonical.searchParams.has("geoType") && canonical.searchParams.get("geoType") !== (actual.searchParams.get("geoType") ?? "zip")) return null;
+  return record;
 }
 
 export function publishedUnitTransfer() {

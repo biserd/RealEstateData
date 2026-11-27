@@ -247,6 +247,9 @@ test("published sale HTML retains the address, sale and local links when D1 is u
   assert.ok(html.includes("$" + amount!.toLocaleString("en-US")));
   assert.ok(html.includes("Other recorded sales in ZIP " + label.slice(-5)));
   assert.ok(!html.includes(`href="${path}"`));
+  assert.ok(!html.includes("data-open-dashboard"));
+  const degraded = injectMetaTags('<div id="root"></div>', { ...meta, deferInteractiveData: true }, "");
+  assert.ok(degraded.includes("data-open-dashboard"));
   assert.ok(!injectMetaTags('<div id="root"></div>', { ...meta, robots: "noindex" }, "").includes("data-record-path"));
 });
 

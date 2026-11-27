@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearch } from "wouter";
+import { publishedHomepageSnapshot } from "@shared/publishedHomepageSnapshot";
 import { Search, MapPin, TrendingUp, TrendingDown, DollarSign, Home, Activity, Download, Building2, ArrowRight, Globe, Hash, Navigation, Layers, AlertCircle, Database } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -285,12 +286,12 @@ export default function MarketExplorer() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="text-page-title">Market Explorer</h1>
           <p className="text-muted-foreground">
-            Analyze pricing and trends across New York, New Jersey, and Connecticut
+            Explore published NYC recorded sales by geography. For nationwide indicators, <a className="underline" href="/housing-markets">compare U.S. housing markets</a>.
           </p>
           <div className="mt-4 max-w-3xl rounded-md border bg-muted/30 p-4" data-testid="market-analyst-proof">
-            <h2 className="mb-1 text-sm font-semibold text-foreground">Market context before you make the call</h2>
+            <h2 className="mb-1 text-sm font-semibold text-foreground">NYC recorded-sale coverage</h2>
             <p className="text-sm text-muted-foreground">
-              Compare locations, pricing trends, and neighborhood signals so you can understand whether a property is attractive because of the deal itself, the market around it, or both.
+              The {publishedHomepageSnapshot.publishedAt.slice(0, 10)} publication covers {publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units across {publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets. <a className="underline" href="/browse/ny">Browse published NYC ZIP reports and sale records</a>.
             </p>
           </div>
         </div>

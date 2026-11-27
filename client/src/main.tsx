@@ -12,5 +12,17 @@ if (root.hasAttribute("data-ssr-home")) {
     .then(() => hydrateRoot(root, <App />))
     .catch(error => console.error("Homepage interactivity could not start", error));
 } else {
-  createRoot(root).render(<App />);
+  const openDashboard = root.querySelector<HTMLButtonElement>("button[data-open-dashboard]");
+  const mountDashboard = () => createRoot(root).render(<App />);
+  if (openDashboard) {
+    // The Worker has already observed a data-service failure. The published
+    // document works offline; request the interactive queries only on demand.
+    openDashboard.hidden = false;
+    openDashboard.addEventListener("click", () => {
+      openDashboard.remove();
+      mountDashboard();
+    }, { once: true });
+  } else {
+    mountDashboard();
+  }
 }
