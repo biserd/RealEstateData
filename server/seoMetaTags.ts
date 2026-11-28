@@ -5,7 +5,7 @@ import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
-import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, opportunityScoreDescription } from '@shared/publicCoverageCopy';
+import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreDescription } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
@@ -1483,7 +1483,8 @@ function buildGuideBodyHtml(guide: Guide): string {
     ${relatedHtml}
     ${sourcesHtml}
     <h2>Sources, scope, and corrections</h2>
-    <p>Current verified detail coverage is NYC recorded sales; live listings are not included. Sources: <a href="https://www.nyc.gov/site/finance/property/property-rolling-sales-update.page">NYC rolling sales</a>, <a href="https://a836-acris.nyc.gov/CP/">ACRIS</a>, and <a href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page">PLUTO</a>. This material is educational, not financial, legal, appraisal, or investment advice. <a href="mailto:hello@realtorsdashboard.com?subject=Data%20correction">Request a correction</a>.</p>
+    <p>${escapeHtml(dataCoverage.intro)}</p>
+    <p>Official NYC sources include the <a href="${escapeHtml(nycRollingSalesUrl)}">NYC rolling sales files</a>, <a href="https://a836-acris.nyc.gov/CP/">ACRIS</a>, and <a href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page">PLUTO</a>. This material is educational, not financial, legal, appraisal, or investment advice. <a href="mailto:hello@realtorsdashboard.com?subject=Data%20correction">Request a correction</a>.</p>
   `;
 }
 

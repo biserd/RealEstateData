@@ -1,4 +1,5 @@
 import editorial from "./seo-editorial.json";
+import { nycRollingSalesUrl } from "./publicCoverageCopy";
 
 export interface EditorialSource {
   label: string;
@@ -226,7 +227,7 @@ const ALL_GUIDES: Guide[] = [
     sections: [
       {
         heading: "Start with recorded NYC sales",
-        body: 'The <a href="https://www.nyc.gov/site/finance/property/property-rolling-sales-data.page">NYC Department of Finance rolling sales files</a> cover a trailing 12-month period and include property type, ZIP code, sale date, and sale price. Check the period before comparing two figures. A dashboard publication date tells you when its snapshot went live, while the source date tells you how far the underlying records extend.',
+        body: `The <a href="${nycRollingSalesUrl}">NYC Department of Finance rolling sales files</a> cover a trailing 12-month period and include property type, ZIP code, sale date, and sale price. Check the period before comparing two figures. A dashboard publication date tells you when its snapshot went live, while the source date tells you how far the underlying records extend.`,
       },
       {
         heading: "Compare ZIP benchmarks with the sample in view",
@@ -265,16 +266,16 @@ const ALL_GUIDES: Guide[] = [
     intro:
       "Most real estate sites blend recorded sale prices and algorithmic estimates into a single number. Investors should not. Verified sales and estimates serve different purposes, are sourced from different places, and have very different reliability profiles. This guide explains exactly how they differ, when each is useful, and why blending them quietly destroys investor decision quality.",
     publishedDate: "2026-04-15",
-    updatedDate: "2026-05-05",
+    updatedDate: "2026-11-28",
     readingMinutes: 8,
     sections: [
       {
         heading: "What counts as a verified sale",
-        body: "A verified sale is a recorded property transfer drawn from official public records. For NYC that means ACRIS recorded deeds and the rolling sales file. For New Jersey and Connecticut that means county and statewide recorded sales feeds.",
+        body: 'A verified sale ties a recorded transfer price to a specific property. Realtors Dashboard publishes NYC property and condo sales and qualifying Florida residential transfers. Florida records show the sale month. In New Jersey and Connecticut, the dashboard provides market indicators such as county asking prices where available. The <a href="/methodology/data-coverage">data coverage guide</a> lists the sources and level of detail for each market.',
         bullets: [
           "Sourced from named public agencies, never from listing portals.",
-          "Includes the recorded sale price, sale date, and parcel identifier.",
-          "Filtered to remove obvious non-arms-length transfers (nominal $1 transfers, intra-family quitclaims) before being used as a comp.",
+          "Check the recorded price, parcel identifier and sale date or month.",
+          "Check for a nominal price or a transfer between relatives before using a sale as a comparable.",
         ],
       },
       {
@@ -379,7 +380,7 @@ const ALL_GUIDES: Guide[] = [
     metaTitle:
       "NYC Comparable Sales: Investor Guide | RD",
     metaDescription:
-      "A practical guide to NYC comparable sales (comps) for investors and agents: what makes a real comp, how to filter ACRIS data, and how comp quality drives every valuation decision.",
+      "Find NYC comparable sales in borough sales files, verify the deed in ACRIS or Richmond County records, and match properties by type, size and sale date.",
     keyword: "real estate comparable sales NYC",
     intent: "Agent / investor education",
     category: "Investor playbooks",
@@ -390,22 +391,22 @@ const ALL_GUIDES: Guide[] = [
     intro:
       "Comparable sales (comps) are the foundation of every valuation conversation in NYC real estate. They are also the part of the workflow most likely to be done badly. A bad comp pool produces a bad number, which produces a bad bid, which produces either a missed deal or an overpaid one. This guide is a practical, NYC-specific walkthrough of how to build a comp pool you can actually defend.",
     publishedDate: "2026-04-22",
-    updatedDate: "2026-05-05",
+    updatedDate: "2026-11-28",
     readingMinutes: 10,
     sections: [
       {
         heading: "What makes a real comp",
         body: "A real comp is a recently recorded arms-length sale of a property that is genuinely similar to the subject. 'Similar' in NYC means same ZIP, same property type, same broad size band, ideally same building or same line, and ideally within the last 12 months.",
         bullets: [
-          "Recorded in public records (ACRIS for NYC), not pulled from a listing portal.",
+          "Use the recorded sale price and date. For a condo, verify that the record identifies the correct unit.",
           "Arms-length: not a $1 transfer, not an intra-family quitclaim, not a portfolio bulk sale.",
           "Similar in size, type, and class: a 1,200 sqft 2BR is not a comp for a 600 sqft studio in the same building.",
           "Recent: ideally inside 12 months, with the most recent six months weighted highest.",
         ],
       },
       {
-        heading: "Why ACRIS is the right starting point",
-        body: 'ACRIS is the NYC Department of Finance recorded-document system. Every property transfer that legally closed in NYC is in ACRIS. That is why our verified comp pool starts there and never starts from listing portals. Read more about the source mix on the <a href="/methodology/data-coverage">Data Coverage page</a>.',
+        heading: "Where to check a recorded NYC sale",
+        body: `Find the sale price, date, block and lot in the <a href="${nycRollingSalesUrl}">NYC Department of Finance rolling sales files</a>. The city publishes a file for each of the five boroughs covering the latest 12-month reporting period. To check the deed in Manhattan, the Bronx, Brooklyn or Queens, use <a href="https://www.nyc.gov/site/finance/property/acris.page">ACRIS</a> for records dating back to 1966. For Staten Island, search the <a href="https://richmondcountyclerk.com/Search/SearchIndex">Richmond County Clerk’s land records</a> by block and lot.`,
       },
       {
         heading: "The comp filters that matter most in NYC",

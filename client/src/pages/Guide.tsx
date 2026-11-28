@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import { getGuide, GUIDES_BY_SLUG } from "@shared/guides";
+import { dataCoverage, nycRollingSalesUrl } from "@shared/publicCoverageCopy";
 
 const SITE_URL = "https://realtorsdashboard.com";
 
@@ -118,10 +119,10 @@ export default function Guide() {
         <Card className="mt-8">
           <CardHeader><CardTitle>Sources, scope, and corrections</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
-            <p>This guide uses the latest manually validated Realtors Dashboard publication. Current verified detail coverage is NYC recorded sales; it does not include live listings. Market information is educational and is not financial, legal, appraisal, or investment advice.</p>
+            <p>{dataCoverage.intro} Market information is educational and is not financial, legal, appraisal, or investment advice.</p>
             <p>
-              Official sources: <a className="underline" href="https://www.nyc.gov/site/finance/property/property-rolling-sales-update.page" rel="noreferrer" target="_blank">NYC rolling sales</a>{" · "}
-              <a className="underline" href="https://a836-acris.nyc.gov/CP/" rel="noreferrer" target="_blank">ACRIS</a>{" · "}
+              Official NYC sources include the <a className="underline" href={nycRollingSalesUrl} rel="noreferrer" target="_blank">NYC rolling sales files</a>,{" "}
+              <a className="underline" href="https://a836-acris.nyc.gov/CP/" rel="noreferrer" target="_blank">ACRIS</a>, and{" "}
               <a className="underline" href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page" rel="noreferrer" target="_blank">NYC PLUTO</a>.
             </p>
             <p>Found a data issue? <a className="underline" href="mailto:hello@realtorsdashboard.com?subject=Data%20correction">Request a correction</a>.</p>

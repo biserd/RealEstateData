@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BASE_GUIDES } from "../shared/guides";
+import { nycRollingSalesUrl } from "../shared/publicCoverageCopy";
 
 export const SITE = "https://realtorsdashboard.com";
 
@@ -13,7 +14,7 @@ export type Vendor = keyof typeof VENDORS;
 export const METHODOLOGY = { label: "Realtors Dashboard methodology", url: SITE + "/methodology/data-coverage" };
 export const PUBLIC_RECORDS = {
   label: "NYC Department of Finance rolling sales",
-  url: "https://www.nyc.gov/site/finance/property/property-rolling-sales-update.page",
+  url: nycRollingSalesUrl,
 };
 const ALLOWED_SOURCES = [METHODOLOGY, PUBLIC_RECORDS, ...Object.values(VENDORS)];
 

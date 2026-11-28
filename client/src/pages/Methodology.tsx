@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { SEO } from "@/components/SEO";
 import { BreadcrumbsJsonLd } from "@/components/JsonLd";
 import { homepageMarketCopy } from "@shared/homepageMarketCopy";
-import { dataCoverage, opportunityScoreDescription } from "@shared/publicCoverageCopy";
+import { dataCoverage, nycRollingSalesUrl, opportunityScoreDescription } from "@shared/publicCoverageCopy";
 import {
   ArrowRight,
   CheckCircle2,
@@ -221,7 +221,7 @@ export default function Methodology() {
             ) : (
               <p>Current verified detail coverage uses NYC recorded-sale and property-identity sources. Updates are manually triggered, quality-gated, and atomically published.</p>
             )}
-            <p><a className="underline" href="https://www.nyc.gov/site/finance/property/property-rolling-sales-update.page" target="_blank" rel="noreferrer">NYC rolling sales</a>{" · "}<a className="underline" href="https://a836-acris.nyc.gov/CP/" target="_blank" rel="noreferrer">ACRIS</a>{" · "}<a className="underline" href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page" target="_blank" rel="noreferrer">PLUTO</a></p>
+            <p><a className="underline" href={nycRollingSalesUrl} target="_blank" rel="noreferrer">NYC rolling sales</a>{" · "}<a className="underline" href="https://a836-acris.nyc.gov/CP/" target="_blank" rel="noreferrer">ACRIS</a>{" · "}<a className="underline" href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page" target="_blank" rel="noreferrer">PLUTO</a></p>
             <p>Scores and estimates are research inputs, not appraisals or investment advice. <a className="underline" href="mailto:hello@realtorsdashboard.com?subject=Methodology%20correction">Report a correction</a>.</p>
           </CardContent>
         </Card>

@@ -1,3 +1,5 @@
+export const nycRollingSalesUrl = "https://www.nyc.gov/site/finance/property/property-rolling-sales-data.page";
+
 export const aboutCoverageMeta = {
   title: "About Realtors Dashboard | U.S. Housing Data",
   description: "How Realtors Dashboard publishes U.S. housing market data, Florida residential sales, and verified NYC property and condo records.",
