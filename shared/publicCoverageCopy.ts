@@ -63,4 +63,55 @@ export const dataCoverage = {
   ],
 };
 
-export const opportunityScoreDescription = "See how the 0–100 NYC Opportunity Score uses recorded sales, comparable-property fit, recency, trends, and confidence.";
+export const opportunityScoreMethodology = {
+  title: "Opportunity Score Explained",
+  metaTitle: "Opportunity Score Explained - How We Rate Properties | Realtors Dashboard",
+  metaDescription: "See how NYC condo units earn up to 100 points from the recorded price gap, building price trend and age of the sale.",
+  reviewedOn: "2026-11-29",
+  intro: "The NYC condo unit Opportunity Score compares the unit’s last recorded sale with sales in its building. The 0–100 score combines the price gap, the building’s price trend and the age of the unit sale.",
+  sections: [
+    {
+      heading: "How the three components add up",
+      body: "The unit needs a recorded sale price and a building benchmark. We add the three components and round the total to the nearest whole point.",
+      bullets: [
+        "Price gap, up to 40 points. Each percentage point the unit sold below the building benchmark adds one point, up to 40. A sale at or above the benchmark earns zero price-gap points.",
+        "Building trend, up to 30 points. We compare average sale prices in the two most recent years with qualifying building sales. Each percentage point of growth adds one point, up to 30. A flat or falling average earns zero. With only one qualifying year, the calculation assigns 20 points.",
+        "Sale recency, up to 30 points. A sale less than 180 days old earns 30 points. Sales aged 180–364 days earn 25, those aged 365–729 days earn 20, and older sales earn 10.",
+      ],
+    },
+    {
+      heading: "Which sales form the building benchmark?",
+      body: "We start with the building’s 100 most recent recorded sales, or all its sales if there are fewer. We keep prices from $50,000 through $10 million and take the middle price in sorted order. When two prices sit in the middle, we use the higher one. The unit’s own sale can be among them.",
+    },
+    {
+      heading: "How to interpret a high score",
+      body: "A recent sale can earn points even when its price equals the building benchmark. Check the number and dates of the building sales, then compare units of similar size, floor and condition. A sale price reflects the transfer on its recorded date. A current asking price or an appraisal answers a different question.",
+    },
+    {
+      heading: "Where this calculation applies",
+      body: "Use this calculation for NYC condo units in the Units (Verified Sales) tab of the Opportunity Screener. The Buildings (Estimated) tab displays separate property estimates. Trending Areas ranks whole ZIP codes using market-level sales activity.",
+    },
+  ],
+};
+
+export const verifiedSalesMethodology = {
+  title: "Verified Sales vs Estimates",
+  metaTitle: "Verified Sales vs Estimates - How We Show Both | Realtors Dashboard",
+  metaDescription: "Learn how to read NYC and Florida recorded sale prices alongside property estimates, asking prices and market benchmarks.",
+  reviewedOn: "2026-11-29",
+  intro: "A recorded sale documents the price reported for a property transfer. An estimate is a model’s opinion of value. Check the field label, source and date before comparing two numbers.",
+  sections: [
+    {
+      heading: "Where to find a recorded sale",
+      body: "NYC property and condo records identify published transfers from city records. In Florida, qualifying residential transfers come from the Department of Revenue parcel roll, which supplies a sale year and month. Use the parcel or unit identifier to check that two records refer to the same property.",
+    },
+    {
+      heading: "When a price represents an estimate",
+      body: "An estimated value can help you investigate a property between sales. A county median asking price summarizes what sellers asked across listings during a reporting period. To establish what one buyer paid, use that property’s recorded transfer.",
+    },
+    {
+      heading: "How to choose comparable sales",
+      body: "Check the transfer date, the type of property and the unit or parcel that changed hands. A nominal transfer or a sale covering several units can give a misleading price for a single home. On a NYC condo unit, check the recorded unit sale and the building benchmark behind its Opportunity Score.",
+    },
+  ],
+};

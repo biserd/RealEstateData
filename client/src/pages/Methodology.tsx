@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { SEO } from "@/components/SEO";
 import { BreadcrumbsJsonLd } from "@/components/JsonLd";
 import { homepageMarketCopy } from "@shared/homepageMarketCopy";
-import { dataCoverage, nycRollingSalesUrl, opportunityScoreDescription } from "@shared/publicCoverageCopy";
+import { dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, verifiedSalesMethodology } from "@shared/publicCoverageCopy";
 import {
   ArrowRight,
   CheckCircle2,
@@ -29,6 +29,7 @@ interface TopicContent {
   metaTitle: string;
   metaDescription: string;
   intro: string;
+  reviewedOn: string;
   sections: { heading: string; body: string; bullets?: string[] }[];
   ctaLabel: string;
   ctaHref: string;
@@ -37,36 +38,7 @@ interface TopicContent {
 
 const TOPICS: Record<TopicKey, TopicContent> = {
   "opportunity-score": {
-    title: "Opportunity Score Explained",
-    metaTitle:
-      "Opportunity Score Explained - How We Rate Properties | Realtors Dashboard",
-    metaDescription: opportunityScoreDescription,
-    intro:
-      "The Opportunity Score is a 0-100 rating that estimates how underpriced a property is relative to verified comparable sales and current market context. It is built from public records and verified transactions only - never from listing-derived estimates alone.",
-    sections: [
-      {
-        heading: "What goes into the score",
-        body: "Each property is scored against a rolling pool of verified comparable sales filtered by geography, property type, and time window. The model blends four signal families:",
-        bullets: [
-          "Price trend (30%): current-period median verified sale price versus the prior complete period.",
-          "Transaction velocity (25%): qualifying current-period transfers versus the prior period.",
-          "Liquidity and comp depth (35% combined): transaction count and reproducible same-geography comp coverage.",
-          "Confidence (10%): sample-size tier after identity, arms-length, geography, price, and freshness gates pass.",
-        ],
-      },
-      {
-        heading: "How the 0-100 number is produced",
-        body: "Market rankings and property opportunity scores are separate products. The market ranking uses the published component weights above and is versioned as up-and-coming-v1.0.0. Property scores use verified comparable transactions and expose their own rule version. A score is not published when its destination has no public property or either comparison period has fewer than five qualifying sales.",
-      },
-      {
-        heading: "Confidence bands",
-        body: "Every score is paired with a confidence band that reflects the size and tightness of the comp pool. A score from a thin comp pool (few recent verified trades) is shown with a lower confidence weight so users can discount it appropriately.",
-      },
-      {
-        heading: "What the score is not",
-        body: "The Opportunity Score is not an appraisal, not a rent or yield forecast, and not a recommendation to buy. It is a price-position indicator that helps prioritize which properties deserve a deeper read of the comps, sales history, and neighborhood data we publish on every detail page.",
-      },
-    ],
+    ...opportunityScoreMethodology,
     ctaLabel: "See top-scored opportunities",
     ctaHref: "/investment-opportunities",
     related: [
@@ -74,7 +46,7 @@ const TOPICS: Record<TopicKey, TopicContent> = {
         topic: "verified-vs-estimates",
         title: "Verified Sales vs Estimates",
         description:
-          "Why we anchor scores to verified transactions instead of automated valuation models.",
+          "How to identify the recorded price used for a condo unit.",
       },
       {
         topic: "data-coverage",
@@ -104,43 +76,14 @@ const TOPICS: Record<TopicKey, TopicContent> = {
     ],
   },
   "verified-vs-estimates": {
-    title: "Verified Sales vs Estimates",
-    metaTitle:
-      "Verified Sales vs Estimates - How We Show Both | Realtors Dashboard",
-    metaDescription:
-      "We separate verified recorded transactions from automated valuation estimates so users can see the difference. Here is exactly how each is sourced, labeled, and used.",
-    intro:
-      "Most real estate sites blend recorded sale prices and algorithmic estimates into a single number. We do not. Verified sales and estimates serve different purposes, and on every page they are sourced, labeled, and presented separately.",
-    sections: [
-      {
-        heading: "What counts as a verified sale",
-        body: "A verified sale is a recorded property transfer drawn from an approved official source and resolved to a canonical property/unit and geography. NYC rolling sales are active. New Jersey, Connecticut, and non-NYC New York are not described as verified current coverage until their disabled source adapters pass review.",
-        bullets: [
-          "Sourced from named public agencies, never from listing portals.",
-          "Includes the recorded sale price, sale date, and parcel identifier.",
-          "Filtered to remove obvious non-arms-length transfers (nominal $1 transfers, intra-family quitclaims) before being used as a comp.",
-        ],
-      },
-      {
-        heading: "What counts as an estimate",
-        body: "An estimate is a model-produced value when a verified recent sale is not available. Estimates are clearly labeled and only used to provide a price band when verified sales are sparse.",
-      },
-      {
-        heading: "How they appear on the site",
-        body: "Property and unit detail pages show the most recent verified sale prominently, with the date and source. Any model-produced estimate appears in a separate field with the word 'estimate' and a confidence indicator. Comparable sales tables list verified transactions only.",
-      },
-      {
-        heading: "Why this matters for scoring",
-        body: "The Opportunity Score is computed against verified comparable sales, not against estimates. This avoids the circular logic of comparing one estimate to another estimate. When the verified comp pool is too thin to support a score, we say so and lower the confidence band rather than falling back to estimate-vs-estimate math.",
-      },
-    ],
-    ctaLabel: "View a property with full sale history",
+    ...verifiedSalesMethodology,
+    ctaLabel: "Explore recorded NYC unit sales",
     ctaHref: "/investment-opportunities",
     related: [
       {
         topic: "opportunity-score",
         title: "Opportunity Score Explained",
-        description: "How verified comps power the 0-100 score.",
+        description: "How a recorded unit sale compares with its building benchmark.",
       },
       {
         topic: "data-coverage",
@@ -203,9 +146,13 @@ export default function Methodology() {
             {content.title}
           </h1>
           <p className="text-lg text-muted-foreground">{content.intro}</p>
+          {topic === "opportunity-score" && (
+            <p className="mt-2 text-sm">
+              <Link className="underline" href="/guides/what-is-an-opportunity-score">See a worked example for a Manhattan condo</Link>
+            </p>
+          )}
           <p className="mt-4 text-sm text-muted-foreground">
-            By the Realtors Dashboard Data Editorial Team · Last reviewed {topic === "data-coverage" ? dataCoverage.reviewedOn : "2026-08-30"}
-            {topic !== "data-coverage" && " · Methodology text-first-market-v1.1.0"}
+            By the Realtors Dashboard Data Editorial Team · Last reviewed {content.reviewedOn}
           </p>
         </div>
 
@@ -219,7 +166,7 @@ export default function Methodology() {
                 ))}
               </ul>
             ) : (
-              <p>Current verified detail coverage uses NYC recorded-sale and property-identity sources. Updates are manually triggered, quality-gated, and atomically published.</p>
+              <p>See the <Link className="underline" href="/methodology/data-coverage">data coverage and sources</Link> for each market’s reporting period and publication policy.</p>
             )}
             <p><a className="underline" href={nycRollingSalesUrl} target="_blank" rel="noreferrer">NYC rolling sales</a>{" · "}<a className="underline" href="https://a836-acris.nyc.gov/CP/" target="_blank" rel="noreferrer">ACRIS</a>{" · "}<a className="underline" href="https://www.nyc.gov/site/planning/data-maps/open-data/dwn-pluto-mappluto.page" target="_blank" rel="noreferrer">PLUTO</a></p>
             <p>Scores and estimates are research inputs, not appraisals or investment advice. <a className="underline" href="mailto:hello@realtorsdashboard.com?subject=Methodology%20correction">Report a correction</a>.</p>

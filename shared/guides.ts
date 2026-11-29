@@ -136,7 +136,7 @@ const ALL_GUIDES: Guide[] = [
     metaTitle:
       "Real Estate Opportunity Score Explained | RD",
     metaDescription:
-      "An Opportunity Score is a 0-100 rating of how underpriced a property looks against verified comparable sales. Here is what goes into it, what it does not measure, and how to read the confidence band.",
+      "Read a real NYC condo unit score, see how many points came from its recorded sale price, and check which building sales make useful comparisons.",
     keyword: "real estate opportunity score explained",
     intent: "Education / category creation",
     category: "Concept explainers",
@@ -145,57 +145,36 @@ const ALL_GUIDES: Guide[] = [
       label: "Read the full Opportunity Score methodology",
     },
     intro:
-      "If you have seen a 0-100 number labeled 'Opportunity Score' on a real estate listing or screener, you are looking at a price-position indicator. It tries to answer a single question: how does this property's price compare to verified recent sales of similar properties? This guide explains in plain English what an Opportunity Score is, what goes into it, what it does not claim to measure, and how to use it without overweighting it.",
+      "Use the NYC condo unit Opportunity Score to decide which recorded sales deserve a closer look. Before interpreting a high total as a discount, check how many points came from the actual sale price. The building trend and the age of the sale can also raise the score.",
     publishedDate: "2026-04-10",
-    updatedDate: "2026-05-05",
-    readingMinutes: 7,
+    updatedDate: "2026-11-29",
+    readingMinutes: 2,
     sections: [
       {
-        heading: "The one-sentence definition",
-        body: "An Opportunity Score is a 0-100 rating of how underpriced a property is relative to verified comparable sales and current market context. Higher scores mean a better price-to-comp position. That is the whole job of the score.",
+        heading: "Start with the price gap",
+        body: "Compare the unit’s last recorded sale with the benchmark for its building. A sale 10% below the benchmark earns 10 price-gap points. A sale at the benchmark earns zero. The price component tops out at 40 of the 100 possible points.",
       },
       {
-        heading: "What goes into the score",
-        body: 'Opportunity scoring blends four signal families. The exact weights depend on data density in the local market, but the families are the same everywhere we score.',
-        bullets: [
-          "Price vs comps: median $/sqft and median price for tightly matched comparable sales in the same ZIP and property type.",
-          "Recency: trades within the last twelve months are weighted more heavily than older transactions.",
-          "Property fit: square footage, bed/bath count, year built, and unit class narrow the comp pool before pricing is computed.",
-          "Market trend: ZIP-level momentum (price appreciation, sales velocity) adjusts the expected price band for the current quarter.",
-        ],
+        heading: "A Manhattan unit that scored 50 at the building median",
+        body: 'On November 29, 2026, the published score for <a href="/unit/421-east-13-street-unit-c-manhattan-004411203">421 East 13 Street, Unit C</a> was 50. Its September 30 sale and the building benchmark were both $1,692,000. The price gap contributed zero points. The building had qualifying sales in only one year, so the formula assigned 20 trend points. The sale was less than 180 days old and earned 30 recency points.',
       },
       {
-        heading: "Why every score has a confidence band",
-        body: "A score from a deep, recent comp pool is more reliable than a score from a thin one. That is why every Opportunity Score on the platform is paired with a confidence band that reflects pool size and recency. A score of 88 with high confidence and a score of 88 with low confidence are not the same finding - the second one is a hypothesis, the first is a verified position.",
+        heading: "Check the building sales behind the number",
+        body: 'The example building had six qualifying sales, all in 2026. The benchmark can include the unit’s own sale and sales of units with different floor plans. Check the dates, sizes and condition of other units before using them as comps. The <a href="/guides/nyc-comparable-sales-investor-guide">NYC comparable sales guide</a> walks through that review.',
       },
       {
-        heading: "What an Opportunity Score is not",
-        body: "Three things the score deliberately does not claim:",
-        bullets: [
-          "It is not an appraisal. Appraisals require a licensed appraiser and an in-person inspection.",
-          "It is not a yield or cash-flow forecast. Use the Investment Calculator for income math.",
-          "It is not a buy recommendation. It is a prioritization signal so you read the right comps first.",
-        ],
-      },
-      {
-        heading: "How to actually use it",
-        body: 'Start by sorting your screener results by score, then read the comps before doing anything else. A high score is an invitation to verify, not a conclusion. <a href="/methodology/verified-vs-estimates">Verified sales vs estimates</a> covers the data provenance behind every comp the score uses.',
-      },
-      {
-        heading: "Where you will see it on the platform",
-        body: 'Opportunity Scores appear on every property and unit detail page, in the <a href="/investment-opportunities">Opportunity Screener</a>, in saved watchlist alerts, and in API responses on the <a href="/developers">developer endpoints</a>.',
+        heading: "Use each figure for the question it answers",
+        body: 'Open Units (Verified Sales) in the <a href="/investment-opportunities">Opportunity Screener</a> to compare recorded unit sales. For a current valuation, check more recent comparable transactions and changes to the property. For projected rental cash flow, use the <a href="/calculator">investment calculator</a> with your own rent and expense assumptions.',
       },
     ],
     faqs: [
       {
-        question: "Is the Opportunity Score the same as a Zestimate?",
-        answer:
-          "No. A Zestimate is a model-produced price prediction. An Opportunity Score is a price-position rating that compares the listed or estimated price to verified recent comparable sales. They answer different questions.",
+        question: "Does a score of 80 mean a condo is 80% below market?",
+        answer: "The score is measured in points. The price-gap component contributes up to 40, and the remaining points come from the building trend and sale recency. Compare the actual recorded price with the building benchmark to measure the percentage gap.",
       },
       {
-        question: "Can a low Opportunity Score still be a good investment?",
-        answer:
-          "Yes. The score only measures price relative to comps. A property at fair market price might still be a good investment for cash flow, location, or strategic reasons that the price-position score does not measure.",
+        question: "Why would a unit have no score?",
+        answer: "The unit calculation needs both a recorded unit sale price and a qualifying building benchmark. A missing score means the calculation lacks an input.",
       },
     ],
     relatedSlugs: [
@@ -266,7 +245,7 @@ const ALL_GUIDES: Guide[] = [
     intro:
       "Most real estate sites blend recorded sale prices and algorithmic estimates into a single number. Investors should not. Verified sales and estimates serve different purposes, are sourced from different places, and have very different reliability profiles. This guide explains exactly how they differ, when each is useful, and why blending them quietly destroys investor decision quality.",
     publishedDate: "2026-04-15",
-    updatedDate: "2026-11-28",
+    updatedDate: "2026-11-29",
     readingMinutes: 8,
     sections: [
       {
@@ -284,11 +263,11 @@ const ALL_GUIDES: Guide[] = [
       },
       {
         heading: "Why blending them hurts investors",
-        body: "When a platform blends a recorded sale and a model estimate into a single 'value' number, the user loses two things at once: they lose the ability to know which signal is doing the work, and they lose the confidence band that should come with the model. That is why we display verified sale prices and estimates in separate fields on every detail page.",
+        body: "Record the sale price alongside its date and keep a separate field for any estimate. This preserves the amount the buyer paid even if a later model revises its estimate.",
       },
       {
         heading: "How verified sales drive the Opportunity Score",
-        body: 'The Opportunity Score is computed against verified comparable sales, not against estimates. This avoids the circular logic of comparing one estimate to another estimate. When the verified comp pool is too thin to support a score, we lower the confidence band rather than falling back to estimate-vs-estimate math. Read the full <a href="/methodology/opportunity-score">Opportunity Score methodology</a> for how the verified comps are weighted.',
+        body: 'For a NYC condo unit, the price component compares its last recorded sale with eligible sales in the same building. The other points come from the building’s price trend and the age of the unit sale. The <a href="/methodology/opportunity-score">Opportunity Score methodology</a> gives the point limits and the rule for buildings with one year of sales.',
       },
       {
         heading: "When estimates are the right tool",
@@ -296,7 +275,7 @@ const ALL_GUIDES: Guide[] = [
       },
       {
         heading: "How we present both on the platform",
-        body: 'Property and unit pages show the most recent verified sale prominently with date and source. Any model-produced estimate appears in a separate field with the word "estimate" and a confidence indicator. Comparable sales tables list verified transactions only.',
+        body: 'Read each price with its label. The NYC unit screener shows the recorded unit sale and the building benchmark. The Buildings (Estimated) tab shows property estimates. Florida records use the reported sale month.',
       },
     ],
     relatedSlugs: [
@@ -391,7 +370,7 @@ const ALL_GUIDES: Guide[] = [
     intro:
       "Comparable sales (comps) are the foundation of every valuation conversation in NYC real estate. They are also the part of the workflow most likely to be done badly. A bad comp pool produces a bad number, which produces a bad bid, which produces either a missed deal or an overpaid one. This guide is a practical, NYC-specific walkthrough of how to build a comp pool you can actually defend.",
     publishedDate: "2026-04-22",
-    updatedDate: "2026-11-28",
+    updatedDate: "2026-11-29",
     readingMinutes: 10,
     sections: [
       {
@@ -418,8 +397,8 @@ const ALL_GUIDES: Guide[] = [
         ],
       },
       {
-        heading: "How comp quality drives the Opportunity Score",
-        body: 'The Opportunity Score is computed against verified comps that pass these filters. When the comp pool is deep and recent, the score is paired with a high confidence band. When the pool is thin, the band is wider and the score should be treated as a prompt, not a conclusion. <a href="/methodology/opportunity-score">Inside the Opportunity Score methodology</a> shows the exact weighting.',
+        heading: "How to check the building benchmark",
+        body: 'The NYC condo unit score compares the last recorded unit price with a building-wide benchmark. That benchmark can include the subject unit and apartments of different sizes. Use the filters above to select individual sales that fit the unit you are researching. The <a href="/methodology/opportunity-score">score methodology</a> explains which sales enter the benchmark.',
       },
       {
         heading: "Reading a comp table the right way",
@@ -515,7 +494,7 @@ const ALL_GUIDES: Guide[] = [
     intro:
       "Price per square foot ($/sqft) is the most quoted number in NYC real estate. It is also one of the most misused. Used correctly, it is a fast benchmark for whether a unit's price is in the neighborhood of the market. Used incorrectly, it produces confidently wrong conclusions. This guide explains exactly when to trust $/sqft, when to throw it out, and how to combine it with verified comps to actually make a decision.",
     publishedDate: "2026-04-29",
-    updatedDate: "2026-05-05",
+    updatedDate: "2026-11-29",
     readingMinutes: 8,
     sections: [
       {
@@ -540,8 +519,8 @@ const ALL_GUIDES: Guide[] = [
         body: 'Use it as the second pass, not the first. Build a clean verified comp pool first using the rules in <a href="/guides/nyc-comparable-sales-investor-guide">the NYC comparable sales guide</a>. Then compute the median and dispersion of $/sqft inside that pool. The median tells you the band; the dispersion tells you how much weight to put on the $/sqft signal at all.',
       },
       {
-        heading: "Where price-per-sqft fits in the Opportunity Score",
-        body: 'The Opportunity Score uses $/sqft as one of several inputs, weighted by comp pool tightness and recency. It is not the score, just one ingredient. The full breakdown is in the <a href="/methodology/opportunity-score">Opportunity Score methodology</a>.',
+        heading: "Using price per square foot alongside the unit score",
+        body: 'The NYC condo unit score uses total sale prices for its building comparison. When reliable floor areas are available, compare price per square foot separately to see whether unit size helps explain a gap. The <a href="/methodology/opportunity-score">score methodology</a> lists the three inputs.',
       },
       {
         heading: "What to actually do",

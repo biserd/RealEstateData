@@ -12,7 +12,7 @@ import { Link } from "wouter";
 import { HelpCircle, Mail } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { FAQJsonLd } from "@/components/JsonLd";
-import { coverageFaqMeta, coverageQuestions } from "@shared/publicCoverageCopy";
+import { coverageFaqMeta, coverageQuestions, opportunityScoreMethodology } from "@shared/publicCoverageCopy";
 
 export default function FAQ() {
   const generalFAQs = [
@@ -26,7 +26,7 @@ export default function FAQ() {
   const featureFAQs = [
     {
       question: "What is the Opportunity Score?",
-      answer: "The Opportunity Score is our proprietary 0-100 rating that identifies potentially undervalued properties. It considers factors like pricing relative to comparables, market trends, and property characteristics. Higher scores indicate greater potential opportunity."
+      answer: opportunityScoreMethodology.intro
     },
     {
       question: "How does the AI analysis work?",

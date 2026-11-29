@@ -32,12 +32,12 @@ const COMPARISONS: Comparison[] = [
       "Browsing active listings and getting a rough automated estimate of value.",
     ourEdge: [
       "We separate verified recorded sales from automated estimates instead of blending them into a single Zestimate-style number.",
-      "Our Opportunity Score is computed against verified comp pools, with confidence bands when the pool is thin.",
+      "For NYC condo units, we show how the recorded sale compares with the building benchmark, alongside its sale date and the building trend.",
       "Detail pages cite the underlying public-record source so users can verify the data themselves.",
     ],
     rows: [
       { feature: "Verified recorded sales (ACRIS / county records)", us: true, them: "Mixed with AVM estimates" },
-      { feature: "Proprietary opportunity score with confidence band", us: true, them: false },
+      { feature: "NYC condo unit Opportunity Score with a points breakdown", us: true, them: false },
       { feature: "Eligible NYC unit pages with source-backed sales", us: true, them: "Check current coverage" },
       { feature: "Source citation on every data point", us: true, them: false },
       { feature: "Investment calculator (cap rate, cash-on-cash, DSCR)", us: true, them: false },

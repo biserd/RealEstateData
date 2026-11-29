@@ -5,7 +5,7 @@ import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
-import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreDescription } from '@shared/publicCoverageCopy';
+import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
@@ -95,7 +95,7 @@ const FAQ_JSONLD: Record<string, any> = {
       name: 'What is the Opportunity Score?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A 0-100 rating that estimates how underpriced a property is relative to verified comparable sales. Higher scores indicate a better price-to-comp position. Each score has a confidence band based on the size and tightness of the comp pool.',
+        text: opportunityScoreMethodology.intro,
       },
     },
     {
@@ -160,12 +160,23 @@ const DEFAULT_META: PageMeta = {
   jsonLd: SOFTWARE_APPLICATION_JSONLD,
 };
 
+function methodologySectionsHtml(sections: { heading: string; body: string; bullets?: string[] }[]): string {
+  return sections.map(({ heading, body, bullets }) => `
+    <h2>${escapeHtml(heading)}</h2>
+    <p>${escapeHtml(body)}</p>
+    ${bullets ? `<ul>${bullets.map(bullet => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>` : ''}
+  `).join('');
+}
+
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-27',
   '/market-intelligence': '2026-11-27',
   '/about': '2026-11-16',
-  '/faq': '2026-11-16',
+  '/faq': '2026-11-29',
+  '/comparisons': '2026-11-29',
+  '/methodology/opportunity-score': opportunityScoreMethodology.reviewedOn,
+  '/methodology/verified-vs-estimates': verifiedSalesMethodology.reviewedOn,
   '/developers': marketingUpdatedOn,
   ...Object.fromEntries(marketingPages.map(page => [page.path, marketingUpdatedOn])),
   '/methodology/data-coverage': dataCoverage.reviewedOn,
@@ -343,7 +354,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       ).join('')}
       <p>See the <a href="/methodology/data-coverage">data sources and refresh policy</a> for details by dataset.</p>
       <h2>Opportunity Score</h2>
-      <p>The Opportunity Score is a 0-100 rating that estimates how underpriced a property is relative to verified comparable sales. <a href="/methodology/opportunity-score">Read how it is computed</a>.</p>
+      <p>${escapeHtml(opportunityScoreMethodology.intro)} <a href="/methodology/opportunity-score">Read how it is computed</a>.</p>
       <h2>Pricing</h2>
       <p>Free tier for browsing. Pro at $59/month for AI deal memos, exports, and the developer API. Premium for portfolio tools. <a href="/pricing">See pricing</a>.</p>
     `,
@@ -419,29 +430,24 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     bodyHtml: '<p>Real-time rental property analyzer with Standard, Refinance, and BRRRR scenarios. Outputs cap rate, cash-on-cash, cash flow, GRM, DSCR, break-even occupancy, and a 30-year projection table.</p>',
   },
   '/methodology/opportunity-score': {
-    title: 'Opportunity Score Explained - How We Rate Properties | Realtors Dashboard',
-    description: opportunityScoreDescription,
+    title: opportunityScoreMethodology.metaTitle,
+    description: opportunityScoreMethodology.metaDescription,
     ogType: 'article',
     canonicalPath: '/methodology/opportunity-score',
-    h1: 'Opportunity Score Explained',
+    h1: opportunityScoreMethodology.title,
     bodyHtml: `
-      <p>The Opportunity Score is a 0-100 rating that estimates how underpriced a property is relative to verified comparable sales and current market context. It is built from public records and verified transactions only - never from listing-derived estimates alone.</p>
-      <h2>Inputs</h2>
-      <ul>
-        <li><strong>Price vs comps:</strong> median $/sqft and median price for tightly matched comparable transactions in the same ZIP and property type.</li>
-        <li><strong>Recency:</strong> trades within the last 12 months are weighted more heavily than older transactions.</li>
-        <li><strong>Property fit:</strong> square footage, bed/bath count, year built, and unit classification narrow the comp pool before pricing is computed.</li>
-        <li><strong>Market trend:</strong> ZIP-level momentum (price appreciation, sales velocity) adjusts the expected price band for the current quarter.</li>
-      </ul>
-      <h2>Confidence bands</h2>
-      <p>Every score is paired with a confidence band that reflects the size and tightness of the comp pool. A score from a thin comp pool is shown with a lower confidence weight so users can discount it appropriately.</p>
+      <p>${escapeHtml(opportunityScoreMethodology.intro)}</p>
+      <p>Last reviewed <time datetime="${opportunityScoreMethodology.reviewedOn}">${opportunityScoreMethodology.reviewedOn}</time></p>
+      ${methodologySectionsHtml(opportunityScoreMethodology.sections)}
+      <p><a href="/guides/what-is-an-opportunity-score">See a worked example for a Manhattan condo</a> or <a href="/investment-opportunities">open the Opportunity Screener</a>.</p>
       <p>Related: <a href="/methodology/verified-vs-estimates">Verified Sales vs Estimates</a>, <a href="/methodology/data-coverage">Data Coverage</a>.</p>
     `,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
-      headline: 'Opportunity Score Explained',
-      description: 'How the Realtors Dashboard 0-100 Opportunity Score is computed, including inputs, weighting, and confidence bands.',
+      headline: opportunityScoreMethodology.title,
+      description: opportunityScoreMethodology.metaDescription,
+      dateModified: opportunityScoreMethodology.reviewedOn,
       author: { '@type': 'Organization', name: SITE_NAME },
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       url: `${SITE_URL}/methodology/opportunity-score`,
@@ -460,11 +466,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <ul>${homepageMarketCopy.markets.map(({ href, label }) =>
         `<li><a href="${href}">${escapeHtml(label)}</a></li>`
       ).join('')}</ul>
-      ${dataCoverage.sections.map(({ heading, body, bullets }) => `
-        <h2>${escapeHtml(heading)}</h2>
-        <p>${escapeHtml(body)}</p>
-        ${bullets ? `<ul>${bullets.map(bullet => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>` : ''}
-      `).join('')}
+      ${methodologySectionsHtml(dataCoverage.sections)}
       <p><a href="/developers">Explore API and MCP access</a></p>
       <p>Related: <a href="/methodology/opportunity-score">Opportunity Score Explained</a>, <a href="/methodology/verified-vs-estimates">Verified Sales vs Estimates</a>.</p>
     `,
@@ -480,26 +482,23 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     },
   },
   '/methodology/verified-vs-estimates': {
-    title: 'Verified Sales vs Estimates - How We Show Both | Realtors Dashboard',
-    description: 'We separate verified recorded transactions from automated valuation estimates so users can see the difference. Here is exactly how each is sourced, labeled, and used.',
+    title: verifiedSalesMethodology.metaTitle,
+    description: verifiedSalesMethodology.metaDescription,
     ogType: 'article',
     canonicalPath: '/methodology/verified-vs-estimates',
-    h1: 'Verified Sales vs Estimates',
+    h1: verifiedSalesMethodology.title,
     bodyHtml: `
-      <p>Most real estate sites blend recorded sale prices and algorithmic estimates into a single number. We do not. Verified sales and estimates serve different purposes, and on every page they are sourced, labeled, and presented separately.</p>
-      <h2>What counts as a verified sale</h2>
-      <p>A verified sale is a recorded property transfer drawn from official public records. In the current publication, that means NYC ACRIS records and Department of Finance rolling-sales data.</p>
-      <h2>What counts as an estimate</h2>
-      <p>An estimate is a model-produced value when a verified recent sale is not available. Estimates are clearly labeled and only used to provide a price band when verified sales are sparse.</p>
-      <h2>Why this matters for scoring</h2>
-      <p>The Opportunity Score is computed against verified comparable sales, not against estimates. This avoids the circular logic of comparing one estimate to another estimate.</p>
+      <p>${escapeHtml(verifiedSalesMethodology.intro)}</p>
+      <p>Last reviewed <time datetime="${verifiedSalesMethodology.reviewedOn}">${verifiedSalesMethodology.reviewedOn}</time></p>
+      ${methodologySectionsHtml(verifiedSalesMethodology.sections)}
       <p>Related: <a href="/methodology/opportunity-score">Opportunity Score Explained</a>, <a href="/methodology/data-coverage">Data Coverage</a>.</p>
     `,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
-      headline: 'Verified Sales vs Estimates',
-      description: 'How Realtors Dashboard separates verified recorded sales from automated valuation estimates.',
+      headline: verifiedSalesMethodology.title,
+      description: verifiedSalesMethodology.metaDescription,
+      dateModified: verifiedSalesMethodology.reviewedOn,
       author: { '@type': 'Organization', name: SITE_NAME },
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
       url: `${SITE_URL}/methodology/verified-vs-estimates`,
@@ -514,7 +513,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     bodyHtml: `
       <p>Honest, side-by-side comparison of Realtors Dashboard with the tools real estate buyers, investors, and agents most often ask about - including the things other tools do better than we do.</p>
       <h2>Realtors Dashboard vs Zillow</h2>
-      <p>Zillow focuses on listing discovery and automated valuations. This site focuses on a narrower published set of NYC recorded sales and eligible unit records. A unit page is public only when its geography and source-backed sale pass the current quality checks; raw database row counts are not published coverage counts.</p>
+      <p>Zillow offers listing search and automated valuations. In the Realtors Dashboard NYC unit screener, you can compare a recorded condo sale with sales in its building and see how much the price gap contributes to its score.</p>
       <h2>Realtors Dashboard vs Redfin</h2>
       <p>Redfin combines brokerage and listing search. Realtors Dashboard is not a brokerage and currently focuses on published recorded-sale research rather than live-listing discovery.</p>
       <h2>Realtors Dashboard vs PropStream</h2>
