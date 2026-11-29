@@ -81,3 +81,44 @@ test("legacy unit suffix lookups execute on D1 and preserve borough filtering", 
     assert.equal(await storage.getCondoUnitBySuffix9('012345678','Manhattan'), undefined);
   } finally { local.close(); }
 });
+
+test("unit pages read comparable sales and neighboring units by building", async (t) => {
+  const { getMetaForUrl } = await import("../../server/seoMetaTags");
+  const local = localD1(":memory:", false);
+  t.after(() => local.close());
+  for (const migration of ["0000_neon_schema.sql", "0001_dataset_publication.sql", "0002_query_indexes.sql"]) {
+    local.sqlite.exec(readFileSync(new URL("../../migrations/d1/" + migration, import.meta.url), "utf8"));
+  }
+  local.sqlite.exec(`
+    INSERT INTO published_dataset_versions(id, environment, status) VALUES ('release', 'production', 'published');
+    INSERT INTO canonical_geographies(id, type, state, zip_code, canonical_name) VALUES ('zip', 'zip', 'NY', '10021', '10021');
+    INSERT INTO market_snapshots_v2(dataset_version_id, geography_id, period_start, period_end, transaction_count, source_coverage, confidence)
+    VALUES ('release', 'zip', '2025-01-01', '2026-01-01', 10, '{}', 'high');
+    INSERT INTO condo_units(unit_bbl, base_bbl, unit_designation, slug, building_display_address, latitude, longitude, zip_code, geography_id)
+    VALUES ('1001001001', '1001000001', '1A', 'subject', '1 Main St', 40.7, -74, '10021', 'zip'),
+           ('1001001002', '1001000001', '2A', 'same-building', '1 Main St', 40.7, -74, '10021', 'zip'),
+           ('1002001001', '1002000001', '1B', 'other-building', '2 Main St', 40.7, -74, '10021', 'zip');
+    INSERT INTO sales(unit_bbl, base_bbl, sale_price, sale_date, match_method)
+    SELECT unit_bbl, base_bbl, 750000, strftime('%Y-%m-%dT%H:%M:%f', 'now') || '000Z', 'unit_bbl' FROM condo_units;
+  `);
+  configureDatabase(local.binding);
+  const runQuery = db.execute.bind(db);
+  const dialect = new SQLiteAsyncDialect();
+  const buildingPlans: string[][] = [];
+  t.mock.method(db, "execute", (statement: Parameters<typeof db.execute>[0]) => {
+    const query = dialect.sqlToQuery(statement);
+    if (query.sql.includes("s.raw_apt_number") || query.sql.includes("sibling_sale")) {
+      const plan = local.sqlite.prepare("EXPLAIN QUERY PLAN " + query.sql).all(...query.params);
+      buildingPlans.push(plan.map((row: { detail: string }) => row.detail));
+    }
+    return runQuery(statement);
+  });
+  const page = await getMetaForUrl("/unit/subject");
+  assert.match(page?.bodyHtml ?? "", /href="\/unit\/same-building"/);
+  assert.doesNotMatch(page?.bodyHtml ?? "", /href="\/unit\/other-building"/);
+  assert.equal(buildingPlans.length, 2);
+  for (const plan of buildingPlans) {
+    assert.ok(plan.some(step => /SEARCH .* USING (?:COVERING )?INDEX .*\(base_bbl=\?\)/.test(step)), plan.join("\n"));
+    assert.ok(!plan.some(step => step.includes("idx_condo_units_type_hint")), plan.join("\n"));
+  }
+});

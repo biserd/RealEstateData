@@ -590,11 +590,13 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
           )
         ORDER BY sale_date DESC LIMIT 8
       `),
+      // Start with this building's sales. D1 otherwise starts the join with
+      // every residential condo in NYC before checking the sale's building.
       db.execute(sql`
         SELECT s.sale_price, s.sale_date, s.raw_apt_number, s.unit_bbl,
                cu.slug, cu.unit_designation
         FROM sales s
-        JOIN condo_units cu ON cu.unit_bbl = s.unit_bbl
+        CROSS JOIN condo_units cu ON cu.unit_bbl = s.unit_bbl
           AND ${publicUnitPageSql('cu')}
         WHERE s.base_bbl = ${row.base_bbl}
           AND s.unit_bbl IS DISTINCT FROM ${row.unit_bbl}
@@ -608,11 +610,15 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
           )
         ORDER BY s.sale_date DESC LIMIT 8
       `),
+      // Apply the building index before filtering its units by type.
       db.execute(sql`
+        WITH building_units AS MATERIALIZED (
+          SELECT unit_bbl, unit_designation, slug, beds, baths, sqft, unit_type_hint
+          FROM condo_units WHERE base_bbl = ${row.base_bbl}
+        )
         SELECT cu.unit_bbl, cu.unit_designation, cu.slug, cu.beds, cu.baths, cu.sqft
-        FROM condo_units cu
-        WHERE cu.base_bbl = ${row.base_bbl}
-          AND cu.unit_bbl != ${row.unit_bbl}
+        FROM building_units cu
+        WHERE cu.unit_bbl != ${row.unit_bbl}
           AND cu.unit_type_hint = 'residential'
           AND EXISTS (
             SELECT 1 FROM sales sibling_sale
