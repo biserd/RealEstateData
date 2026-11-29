@@ -184,10 +184,13 @@ async function fetchBackendWithCache(
   ctx: ExecutionContext,
   pathname: string,
 ): Promise<Response> {
-  const ttl = request.method === "GET" ? publicCacheTtl(pathname) : null;
+  // Only the anonymous, parameter-free NYC unit score is shared at the edge.
+  const unitScore = request.method === "GET" && /^\/api\/units\/[1-5]\d{9}\/opportunity$/.test(pathname)
+    && !new URL(request.url).search && !request.headers.has("cookie") && !request.headers.has("authorization");
+  const ttl = unitScore ? 300 : publicCacheTtl(pathname);
   const cache = (caches as unknown as { default: Cache }).default;
-  const key = ttl ? cacheKeyFor(request) : null;
-  const snapshotKey = key && (pathname.startsWith("/api/market/") || pathname === "/api/stats/homepage" || pathname === "/api/units/top-opportunities")
+  const key = request.method === "GET" && ttl ? cacheKeyFor(request) : null;
+  const snapshotKey = key && (unitScore || pathname.startsWith("/api/market/") || pathname === "/api/stats/homepage" || pathname === "/api/units/top-opportunities")
     ? lastKnownGoodKey(request)
     : null;
 
@@ -225,7 +228,7 @@ async function fetchBackendWithCache(
     }
     throw error;
   }
-  if ((!response.ok || response.status >= 500) && snapshotKey) {
+  if (snapshotKey && (unitScore ? response.status >= 500 : !response.ok)) {
     const snapshot = await cache.match(snapshotKey);
     if (snapshot) {
       const headers = clientApiHeaders(snapshot.headers);
@@ -242,8 +245,21 @@ async function fetchBackendWithCache(
       }
       return new Response(snapshot.body, { status: 200, headers });
     }
+    // D1 can fail a point lookup on a cold cache. This public GET only reads
+    // data. Give it one delayed retry when no earlier result can be served.
+    if (unitScore && response.status === 500) {
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, 300));
+      response = await expressHandler.fetch!(nodeRequest, env, ctx);
+    }
+  }
+  if (unitScore && snapshotKey && [401, 403, 404, 410].includes(response.status)) {
+    await cache.delete(snapshotKey).catch(error => {
+      console.error("Unable to evict the cached unit score", pathname, String(error));
+    });
   }
   if (!key || !ttl || !response.ok || response.headers.has("set-cookie")) return response;
+  if (unitScore && (response.status !== 200 || !response.headers.get("content-type")?.includes("application/json"))) return response;
 
   const headers = new Headers(response.headers);
   // Browser clients must revalidate after a manual dataset publication. The
@@ -261,7 +277,7 @@ async function fetchBackendWithCache(
   })));
   if (snapshotKey) {
     const snapshotHeaders = new Headers(headers);
-    snapshotHeaders.set("cache-control", "public, max-age=604800");
+    snapshotHeaders.set("cache-control", unitScore ? "public, max-age=3600" : "public, max-age=604800");
     ctx.waitUntil(cache.put(snapshotKey, new Response(payload.slice(0), {
       status: response.status,
       statusText: response.statusText,
