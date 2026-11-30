@@ -160,11 +160,14 @@ export default function Methodology() {
           <CardHeader><CardTitle>Official sources and corrections</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             {topic === "data-coverage" ? (
-              <ul className="space-y-2">
-                {homepageMarketCopy.markets.map(({ href, label }) => (
-                  <li key={href}><a className="underline" href={href}>{label}</a></li>
-                ))}
-              </ul>
+              <>
+                <ul className="space-y-2">
+                  {homepageMarketCopy.markets.map(({ href, label }) => (
+                    <li key={href}><a className="underline" href={href}>{label}</a></li>
+                  ))}
+                </ul>
+                <p><a className="underline" href={dataCoverage.download.href}>{dataCoverage.download.label}</a>. {dataCoverage.download.description}</p>
+              </>
             ) : (
               <p>See the <Link className="underline" href="/methodology/data-coverage">data coverage and sources</Link> for each market’s reporting period and publication policy.</p>
             )}

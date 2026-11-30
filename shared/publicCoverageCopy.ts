@@ -31,8 +31,13 @@ export const dataCoverage = {
   title: "Real Estate Data Coverage",
   metaTitle: "Real Estate Data Coverage and Sources | Realtors Dashboard",
   metaDescription: "See which U.S. housing statistics, Florida recorded sales, and verified NYC property and condo records are available, with sources and refresh details.",
-  reviewedOn: "2026-11-17",
+  reviewedOn: "2026-11-30",
   intro: "Realtors Dashboard publishes housing market data for all 50 states and Washington, DC, recorded residential sales across Florida, and verified property and condo sale records in New York City.",
+  download: {
+    href: "https://huggingface.co/datasets/BigAppleDigital/nyc-condo-sale-benchmarks",
+    label: "Download NYC condo sale benchmarks",
+    description: "The January–September 2026 release includes 229 ZIP and quarter benchmarks from 9,321 recorded condo sales across all five boroughs. Download the CSV or Parquet file and review the source and filtering rules.",
+  },
   sections: [
     {
       heading: "Geographic coverage",

@@ -466,6 +466,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <ul>${homepageMarketCopy.markets.map(({ href, label }) =>
         `<li><a href="${href}">${escapeHtml(label)}</a></li>`
       ).join('')}</ul>
+      <p><a href="${escapeHtml(dataCoverage.download.href)}">${escapeHtml(dataCoverage.download.label)}</a>. ${escapeHtml(dataCoverage.download.description)}</p>
       ${methodologySectionsHtml(dataCoverage.sections)}
       <p><a href="/developers">Explore API and MCP access</a></p>
       <p>Related: <a href="/methodology/opportunity-score">Opportunity Score Explained</a>, <a href="/methodology/verified-vs-estimates">Verified Sales vs Estimates</a>.</p>
