@@ -43,6 +43,13 @@ export interface Guide {
   intro: string;
   publishedDate: string;
   updatedDate: string;
+  leadTable?: {
+    title: string;
+    columns: string[];
+    rows: string[][];
+    note: string;
+    source: EditorialSource;
+  };
   readingMinutes: number;
   sections: GuideSection[];
   faqs?: GuideFaq[];
@@ -190,8 +197,8 @@ const ALL_GUIDES: Guide[] = [
     metaTitle:
       "NYC Condo Market 2026: Recorded-Sale Trends | RD",
     metaDescription:
-      "Learn how to research the 2026 NYC condo market using recorded sales, ZIP-level price benchmarks, and comparable transactions.",
-    keyword: "NYC condo market 2026",
+      "See Q3 2026 NYC condo sale prices and sample sizes for selected ZIPs. Learn how to compare recorded prices and find relevant condo comps.",
+    keyword: "NYC condo prices",
     intent: "Market research",
     category: "Market reports",
     productLink: {
@@ -199,10 +206,21 @@ const ALL_GUIDES: Guide[] = [
       label: "Check recorded sales by NYC ZIP code",
     },
     intro:
-      "To research 2026 NYC condo prices, start with recorded sales in the ZIP code, then compare recent sales of similar units in the building or nearby. The ZIP benchmark gives you local context. Unit-level records help you judge which sales are comparable.",
+      "See what condos sold for in selected Manhattan and Brooklyn ZIP codes in Q3 2026. Use the local median for context, then compare similar units in the same building or nearby.",
     publishedDate: "2026-04-12",
-    updatedDate: "2026-11-12",
+    updatedDate: "2026-11-30",
     readingMinutes: 3,
+    leadTable: {
+      title: "Recorded condo prices in selected NYC ZIPs",
+      columns: ["ZIP", "Borough", "Q3 2026 median sale price", "Sales"],
+      rows: [
+        ["10021", "Manhattan", "$1,715,000", "45"],
+        ["10025", "Manhattan", "$1,305,000", "86"],
+        ["11215", "Brooklyn", "$1,595,000", "81"],
+      ],
+      note: "Sales were recorded from July through September 2026. The dataset uses selected residential condo classes, requires a usable parcel and ZIP, and retains sale prices from $100,000 to $100 million. Each published group has at least 10 sales. Different mixes of units can affect the median.",
+      source: { label: "Download the condo benchmarks and see all filters", url: "https://huggingface.co/datasets/BigAppleDigital/nyc-condo-sale-benchmarks" },
+    },
     sections: [
       {
         heading: "Start with recorded NYC sales",

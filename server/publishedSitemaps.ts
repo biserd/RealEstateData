@@ -31,7 +31,8 @@ function addSection(path: string, records: SitemapRecord[]) {
   if (!records.length) return;
   sections.set(path, records.map(([path, lastmod]) => {
     const updated = /^\/(?:unit|properties)\//.test(path) ? saleRecordUpdatedAt
-      : path === "/browse/ny" || path.startsWith("/neighborhood/") ? crawlLinksUpdatedAt : lastmod;
+      : path === "/browse/ny" ? "2026-11-30"
+      : path.startsWith("/neighborhood/") ? crawlLinksUpdatedAt : lastmod;
     return { path, lastmod: lastmod > updated ? lastmod : updated };
   }));
   for (const record of records) entriesByPath.set(record[0], record);
@@ -90,7 +91,11 @@ export function publishedCrawlLinks(path: string): string {
     const markets = publishedZipLinks.map(({ path, label }) =>
       `<li><a href="${escapeSitemapXml(path)}">${escapeSitemapXml(label)}</a></li>`,
     ).join("");
-    return `<section><h2>Published NYC ZIP reports</h2><ul>${markets}</ul></section>`;
+    return '<section><h2>Look up NYC property sales records</h2>' +
+      '<p><a href="/#nyc-property-search">Search by NYC address or ZIP</a> to find a published property or condo unit and open its recorded sale history. ' +
+      'Use the <a href="https://www.nyc.gov/site/finance/property/acris.page">NYC ACRIS search</a> for official deed documents.</p>' +
+      '<p><a href="/guides/nyc-condo-market-2026">See recorded condo prices by ZIP</a> or <a href="/real-estate-api#recorded-sale-examples">query NYC sale records through the API</a>.</p></section>' +
+      `<section><h2>Published NYC ZIP reports</h2><ul>${markets}</ul></section>`;
   }
   const zip = neighborhoodPath.exec(path)?.[1];
   const records = zip ? publishedSalesForZip(zip) : [];

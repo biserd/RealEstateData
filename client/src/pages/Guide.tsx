@@ -116,6 +116,25 @@ export default function Guide() {
           </div>
         </div>
 
+        {guide.leadTable && (
+          <section className="mb-8 space-y-3" aria-labelledby="guide-benchmark-heading">
+            <h2 id="guide-benchmark-heading" className="text-2xl font-semibold">{guide.leadTable.title}</h2>
+            <div className="overflow-x-auto rounded-md border">
+              <table className="w-full border-collapse text-left text-sm" aria-labelledby="guide-benchmark-heading">
+                <thead><tr>{guide.leadTable.columns.map(column => <th scope="col" className="px-3 py-2" key={column}>{column}</th>)}</tr></thead>
+                <tbody>{guide.leadTable.rows.map(([label, ...cells]) => (
+                  <tr className="border-t" key={label}>
+                    <th scope="row" className="px-3 py-2">{label}</th>
+                    {cells.map((cell, index) => <td className="px-3 py-2" key={index}>{cell}</td>)}
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <p className="text-sm text-muted-foreground">{guide.leadTable.note}</p>
+            <a className="text-sm underline" href={guide.leadTable.source.url}>{guide.leadTable.source.label}</a>
+          </section>
+        )}
+
         <Card className="mt-8">
           <CardHeader><CardTitle>Sources, scope, and corrections</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">

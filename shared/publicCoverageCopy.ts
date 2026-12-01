@@ -1,5 +1,12 @@
 export const nycRollingSalesUrl = "https://www.nyc.gov/site/finance/property/property-rolling-sales-data.page";
 
+export const pricePerSqftCalculator = {
+  title: "NYC Price per Square Foot Calculator",
+  description: "Calculate a NYC property's price per square foot using its price and interior area. See a worked example and how to choose comparable sales.",
+  formula: "Divide the property price by its interior square footage. A $900,000 condo with 750 interior square feet costs $1,200 per square foot.",
+  coverage: "A ZIP-level comparison requires verified interior area for comparable sales. Use the recorded sale prices in the ZIP Market Snapshot to research local transactions.",
+} as const;
+
 export const aboutCoverageMeta = {
   title: "About Realtors Dashboard | U.S. Housing Data",
   description: "How Realtors Dashboard publishes U.S. housing market data, Florida residential sales, and verified NYC property and condo records.",

@@ -72,7 +72,7 @@ export function createRealtorsMcp(account?: McpAccount, floridaDb?: D1Database) 
 
     server.registerTool("get_nyc_zip_market_snapshot", {
       title: "NYC ZIP Market Snapshot",
-      description: "Get sale price quartiles, median price per square foot, sample size, and trend for an exact NYC ZIP.",
+      description: "Get sale price quartiles, sample size, and trend for an exact NYC ZIP.",
       inputSchema: zipInput,
       annotations,
     }, ({ zip }) => run(async () => {
@@ -81,7 +81,7 @@ export function createRealtorsMcp(account?: McpAccount, floridaDb?: D1Database) 
       return {
         status: "exact", zip, market: row.geoName, medianPriceUsd: row.medianPrice,
         p25PriceUsd: row.p25Price, p75PriceUsd: row.p75Price,
-        medianPricePerSqFtUsd: row.medianPricePerSqft, recordedSaleCount: row.transactionCount,
+        medianPricePerSqFtUsd: null, recordedSaleCount: row.transactionCount,
         sixMonthPriceChangePercent: row.trend6m, computedAt: row.computedAt,
         datasetVersion: row.publishedDatasetVersionId, currency: "USD",
         source: "NYC recorded sales", url: `https://realtorsdashboard.com/tools/nyc-zip-market-snapshot?zip=${zip}`,
@@ -89,23 +89,16 @@ export function createRealtorsMcp(account?: McpAccount, floridaDb?: D1Database) 
     }));
 
     server.registerTool("compare_nyc_price_per_square_foot", {
-      title: "NYC Price per Square Foot Benchmark",
-      description: "Calculate a property's price per square foot and compare it with its exact NYC ZIP's recorded-sale median.",
+      title: "NYC Price per Square Foot Calculator",
+      description: "Calculate a property's price per square foot from its price and interior area. ZIP benchmark coverage requires verified interior area for comparable sales.",
       inputSchema: benchmarkInput,
       annotations,
     }, ({ zip, price, squareFeet }) => run(async () => {
       const subjectPricePerSqFtUsd = Math.round(price / squareFeet * 100) / 100;
-      const row = await exactZip(zip);
-      const median = row?.medianPricePerSqft;
-      if (!row || !median || median <= 0) {
-        return { status: "coverage_gap", zip, subjectPricePerSqFtUsd, message: "No qualifying price per square foot benchmark for this ZIP." };
-      }
       return {
-        status: "exact", zip, subjectPricePerSqFtUsd, medianPricePerSqFtUsd: median,
-        differencePercent: Math.round(((price / squareFeet / median) - 1) * 10_000) / 100,
-        recordedSaleCount: row.transactionCount, computedAt: row.computedAt,
-        datasetVersion: row.publishedDatasetVersionId, currency: "USD",
-        source: "NYC recorded sales", url: `https://realtorsdashboard.com/tools/nyc-price-per-square-foot?zip=${zip}`,
+        status: "coverage_gap", zip, subjectPricePerSqFtUsd,
+        message: "A ZIP benchmark requires verified interior area for comparable sales.",
+        url: `https://realtorsdashboard.com/tools/nyc-price-per-square-foot?zip=${zip}`,
       };
     }));
 

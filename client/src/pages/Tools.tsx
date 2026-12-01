@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { DataEnvelope, DataFreshness } from "@shared/dataEnvelope";
+import { pricePerSqftCalculator } from "@shared/publicCoverageCopy";
 import type { MarketAggregate, Property, Sale, UpAndComingZip } from "@shared/schema";
 
 const SITE_URL = "https://realtorsdashboard.com";
@@ -36,8 +37,8 @@ const toolDefinitions = [
   },
   {
     href: "/tools/nyc-price-per-square-foot",
-    title: "NYC Price per Square Foot Benchmark",
-    description: "Compare a property price and size with the published recorded-sale benchmark for an eligible NYC ZIP.",
+    title: pricePerSqftCalculator.title,
+    description: "Calculate price per square foot from a property price and its interior area.",
     icon: Calculator,
   },
   {
@@ -196,7 +197,7 @@ function ToolsHub() {
     <MarketingLayout>
       <SEO
         title="Free NYC Real Estate Data Tools"
-        description="Free text-first tools for NYC ZIP recorded-sale snapshots, price-per-square-foot benchmarks, and neighborhood momentum checks."
+        description="Free tools for NYC ZIP recorded-sale snapshots, price-per-square-foot calculation, and neighborhood momentum checks."
         canonicalUrl={`${SITE_URL}/tools`}
       />
       <JsonLd id="tools-hub-jsonld" data={{
@@ -288,9 +289,8 @@ function ZipSnapshot() {
               <div><h2 className="text-2xl font-semibold">ZIP {zip} recorded-sale snapshot</h2><p className="text-sm text-muted-foreground">Exact geography match · {aggregate.geoName}</p></div>
               <Badge variant={aggregateQuery.data.freshness.stale ? "destructive" : "secondary"}>{aggregateQuery.data.freshness.stale ? "Stale snapshot" : "Current publication"}</Badge>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <Metric label="Median recorded price" value={currency(aggregate.medianPrice)} />
-              <Metric label="Median recorded $/sq ft" value={currency(aggregate.medianPricePerSqft)} />
               <Metric label="Recorded transactions" value={integer(aggregate.transactionCount)} />
               <Metric label="6-month recorded trend" value={percent(aggregate.trend6m)} trend={aggregate.trend6m} />
             </div>
@@ -325,62 +325,56 @@ function Metric({ label, value, trend }: { label: string; value: string; trend?:
   return <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 flex items-center gap-2 text-2xl font-semibold">{TrendIcon ? <TrendIcon className="h-5 w-5 text-primary" /> : null}{value}</p></CardContent></Card>;
 }
 
-function PpsfBenchmark() {
+function PpsfCalculator() {
   const initialZip = useInitialZip();
-  const [zip, setZip] = useState(initialZip);
   const [price, setPrice] = useState("");
   const [sqft, setSqft] = useState("");
-  const [submitted, setSubmitted] = useState<{ price: number; sqft: number } | null>(null);
+  const [result, setResult] = useState<number | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
-  const query = useQuery<DataEnvelope<MarketAggregate>>({
-    queryKey: ["tool", "ppsf", zip],
-    queryFn: () => fetchEnvelope(`/api/market/aggregates?geoType=zip&geoId=${encodeURIComponent(zip)}&envelope=1`),
-    enabled: Boolean(zip && submitted),
-    retry: 2,
-    retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 2_000),
-  });
-  const aggregate = query.data ? preferredAggregate(query.data.records) : undefined;
-  const exact = query.data?.matchMode === "exact" && Boolean(aggregate);
-  const subjectPpsf = submitted ? submitted.price / submitted.sqft : null;
-  const difference = subjectPpsf && aggregate?.medianPricePerSqft ? ((subjectPpsf / aggregate.medianPricePerSqft) - 1) * 100 : null;
-  const positioning = difference === null ? "Comparison unavailable" : difference < -10 ? "Below the published median" : difference > 10 ? "Above the published median" : "Within 10% of the published median";
 
-  const run = (nextZip: string) => {
+  function calculate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const parsedPrice = Number(price.replace(/[$,\s]/g, ""));
     const parsedSqft = Number(sqft.replace(/[,\s]/g, ""));
-    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || !Number.isFinite(parsedSqft) || parsedSqft <= 0) {
+    const calculated = parsedPrice / parsedSqft;
+    if (!Number.isFinite(parsedPrice) || !Number.isFinite(parsedSqft) || parsedPrice <= 0 || parsedSqft <= 0 || !Number.isFinite(calculated)) {
+      setResult(null);
       setInputError("Enter a positive property price and square footage.");
       return;
     }
-    setInputError(null); setZip(nextZip); setSubmitted({ price: parsedPrice, sqft: parsedSqft }); setToolUrl("/tools/nyc-price-per-square-foot", nextZip);
-  };
+    setInputError(null);
+    setResult(calculated);
+  }
+
+  const snapshotUrl = "/tools/nyc-zip-market-snapshot" + (initialZip ? "?zip=" + encodeURIComponent(initialZip) : "");
 
   return (
     <MarketingLayout>
-      <SEO title="NYC Price per Square Foot Benchmark" description="Calculate a property's price per square foot and compare it with an exact published NYC ZIP recorded-sale benchmark." canonicalUrl={`${SITE_URL}/tools/nyc-price-per-square-foot`} />
-      <JsonLd id="ppsf-jsonld" data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "NYC Price per Square Foot Benchmark", applicationCategory: "FinanceApplication", operatingSystem: "Web", url: `${SITE_URL}/tools/nyc-price-per-square-foot`, isAccessibleForFree: true }} />
+      <SEO title={pricePerSqftCalculator.title} description={pricePerSqftCalculator.description} canonicalUrl={`${SITE_URL}/tools/nyc-price-per-square-foot`} />
+      <JsonLd id="ppsf-jsonld" data={{ "@context": "https://schema.org", "@type": "WebApplication", name: pricePerSqftCalculator.title, applicationCategory: "FinanceApplication", operatingSystem: "Web", url: `${SITE_URL}/tools/nyc-price-per-square-foot`, isAccessibleForFree: true }} />
       <div className="mx-auto max-w-5xl px-4 py-12 md:px-6 md:py-16">
-        <ToolIntro icon={Calculator} title="NYC Price per Square Foot Benchmark" description="Calculate your subject property's price per square foot and compare it with the current exact-ZIP recorded-sale median and interquartile range." />
-        <ZipForm initialZip={initialZip} buttonLabel="Compare $/sq ft" onSubmit={run}>
-          <div className="mt-4 grid gap-4 border-t pt-4 sm:grid-cols-2">
-            <div className="space-y-2"><Label htmlFor="tool-price">Property price</Label><Input id="tool-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="$850,000" /></div>
-            <div className="space-y-2"><Label htmlFor="tool-sqft">Interior square feet</Label><Input id="tool-sqft" inputMode="decimal" value={sqft} onChange={(e) => setSqft(e.target.value)} placeholder="900" /></div>
-          </div>
-          {inputError ? <p className="mt-3 text-sm text-destructive">{inputError}</p> : null}
-        </ZipForm>
-        {query.isLoading ? <p className="mt-8 text-muted-foreground">Loading the exact ZIP benchmark…</p> : null}
-        {query.isError ? <Alert variant="destructive" className="mt-8"><AlertTitle>Benchmark temporarily unavailable</AlertTitle><AlertDescription><p>The benchmark request failed after multiple attempts. This is not an empty result.</p><Button variant="outline" className="mt-3" onClick={() => { void query.refetch(); }}>Retry benchmark</Button></AlertDescription></Alert> : null}
-        {query.data && !exact ? <CoverageGap zip={zip} reason={query.data.fallbackReason} /> : null}
-        {exact && query.data && aggregate && submitted && subjectPpsf ? (
-          <section className="mt-8 space-y-6" aria-live="polite">
-            <div><h2 className="text-2xl font-semibold">ZIP {zip} benchmark result</h2><p className="text-muted-foreground">{positioning}</p></div>
-            <div className="grid gap-4 md:grid-cols-3"><Metric label="Your calculated $/sq ft" value={currency(subjectPpsf)} /><Metric label="ZIP median recorded $/sq ft" value={currency(aggregate.medianPricePerSqft)} /><Metric label="Difference from median" value={percent(difference)} trend={difference} /></div>
-            <Card><CardHeader><CardTitle>Published $/sq ft range</CardTitle><CardDescription>25th to 75th percentile for exact-ZIP recorded sales when the current publication includes both bounds.</CardDescription></CardHeader><CardContent><div className="text-2xl font-semibold">{aggregate.p25PricePerSqft !== null && aggregate.p75PricePerSqft !== null ? `${currency(aggregate.p25PricePerSqft)} – ${currency(aggregate.p75PricePerSqft)}` : "Range not included in this publication"}</div><p className="mt-3 text-sm text-muted-foreground">This comparison does not adjust for condition, floor, views, building quality, common charges, property type, or other value drivers.</p></CardContent></Card>
-            <FreshnessPanel freshness={query.data.freshness} observed={aggregate.transactionCount ?? query.data.coverage.observedSampleSize} />
-            <Link href={`/neighborhood/${zip}?geoType=zip`}><Button>Research ZIP {zip}<ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-          </section>
-        ) : null}
-        <ToolDisclosure />
+        <ToolIntro icon={Calculator} title={pricePerSqftCalculator.title} description={pricePerSqftCalculator.formula} />
+        <Card>
+          <CardContent className="p-5">
+            <form onSubmit={calculate} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2"><Label htmlFor="tool-price">Property price</Label><Input id="tool-price" inputMode="decimal" value={price} onChange={(event) => { setPrice(event.target.value); setResult(null); }} placeholder="$900,000" required /></div>
+                <div className="space-y-2"><Label htmlFor="tool-sqft">Interior square feet</Label><Input id="tool-sqft" inputMode="decimal" value={sqft} onChange={(event) => { setSqft(event.target.value); setResult(null); }} placeholder="750" required /></div>
+              </div>
+              <Button type="submit">Calculate price per sq ft</Button>
+              {inputError && <p role="alert" className="text-sm text-destructive">{inputError}</p>}
+              <p role="status" className="font-semibold">{result !== null && `${currency(result, 2)} per square foot`}</p>
+            </form>
+          </CardContent>
+        </Card>
+        <section className="mt-8 space-y-3">
+          <h2 className="text-xl font-semibold">Compare similar NYC sales</h2>
+          <p className="text-muted-foreground">{pricePerSqftCalculator.coverage}</p>
+          <p className="flex flex-wrap gap-4">
+            <Link className="underline" href={snapshotUrl}>Open NYC ZIP Market Snapshot</Link>
+            <Link className="underline" href="/guides/price-per-square-foot-nyc">How to interpret price per square foot</Link>
+          </p>
+        </section>
       </div>
     </MarketingLayout>
   );
@@ -430,7 +424,7 @@ function MomentumChecker() {
 export default function Tools() {
   const [location] = useLocation();
   if (location === "/tools/nyc-zip-market-snapshot") return <ZipSnapshot />;
-  if (location === "/tools/nyc-price-per-square-foot") return <PpsfBenchmark />;
+  if (location === "/tools/nyc-price-per-square-foot") return <PpsfCalculator />;
   if (location === "/tools/nyc-neighborhood-momentum") return <MomentumChecker />;
   return <ToolsHub />;
 }

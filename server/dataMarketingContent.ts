@@ -4,23 +4,46 @@ import { developerDocs } from "../shared/developerDocs";
 type Link = { href: string; label: string };
 type Card = { title: string; text: string; link?: Link };
 type Section = { id?: string; title: string; intro?: string; cards: Card[]; ordered?: boolean };
-type Example = { title: string; code?: string; rows?: [string, string][]; note?: string };
+type Example = { title: string; code?: string; response?: string; rows?: [string, string][]; note?: string };
 
 export type MarketingPage = {
   path: string;
   name: string;
   title: string;
   description: string;
+  updatedOn?: string;
   heading: string;
   intro: string;
   primary: Link;
   secondary: Link;
   example: Example;
+  examples?: Example[];
   sections: Section[];
   related: string[];
 };
 
 export const marketingUpdatedOn = "2026-11-15";
+const nycSalesExample = {
+  title: "Look up recorded sales in NYC ZIP 10021",
+  code: 'curl "https://realtorsdashboard.com' + datasetOperations.list_nyc_recorded_sales.path +
+    '?zip=10021&limit=1" -H "x-api-key: YOUR_API_KEY"',
+  response: {
+    dataset: { id: "nyc-recorded-sales", sourceName: "NYC Department of Finance and NYC Open Data", datePrecision: "day" },
+    records: [{ zip: "10021", state: "NY" }],
+  },
+  note: "The excerpt shows selected fields. Each returned record also includes salePriceUsd and saleDate. Use data.dataset.sourceUrl and data.dataset.sourceDate for attribution.",
+};
+const floridaSalesExample = {
+  title: "Look up residential sales in Palm Beach County",
+  code: 'curl "https://realtorsdashboard.com' + datasetOperations.search_florida_recorded_sales.path +
+    '?county=palm-beach&zip=33411&limit=1" -H "x-api-key: YOUR_API_KEY"',
+  response: {
+    dataset: { id: "florida-recorded-sales", sourceName: "Florida Department of Revenue", datePrecision: "month" },
+    county: { slug: "palm-beach" },
+    records: [{ zip: "33411", state: "FL" }],
+  },
+  note: "The excerpt shows selected fields. Each returned record also includes salePriceUsd and saleMonth. Use data.dataset.sourceUpdatedAt for freshness and data.pagination.nextCursor for the next page.",
+};
 const docs = { href: "/developers", label: "Developer guide" };
 const coverage = { href: "/methodology/data-coverage", label: "Read the data coverage policy" };
 const ask = { href: "/contact", label: "Discuss your workflow" };
@@ -53,7 +76,8 @@ export const marketingPages: MarketingPage[] = [
     name: "Real Estate Data API",
     title: "Real Estate Data API for U.S. Housing Markets | Realtors Dashboard",
     description: "Build with a REST API for all 50 states and DC, Florida recorded sales, and verified NYC properties, condo units, and comparable sales.",
-    heading: "Real estate data you can build into your product",
+    updatedOn: "2026-11-30",
+    heading: "Real Estate Data API for Housing Markets and Recorded Sales",
     intro: "Give your application a way to compare housing markets, look up Florida recorded sales, and retrieve verified NYC property records. Responses include the source and publication period so you can show where each figure came from.",
     primary: { href: "#setup", label: "Get API access" },
     secondary: spec,
@@ -69,13 +93,16 @@ export const marketingPages: MarketingPage[] = [
         ["FHFA", "Annual price-index change, where published"],
       ],
     },
+    examples: [nycSalesExample, floridaSalesExample].map(item => ({
+      ...item, response: JSON.stringify({ success: true, data: item.response }, null, 2),
+    })),
     sections: [
       {
         id: "endpoints", title: "Start with the endpoint that matches your task",
         cards: [
           { title: "Find available datasets", text: "Read " + datasetOperations.list_published_datasets.path + " for the current dataset inventory, source dates, and available operations.", link: spec },
           { title: "Search or compare markets", text: "Use " + datasetOperations.search_housing_markets.path + " to search by place or ZIP and filter by asking price or Census value. Use exact county FIPS or state codes for repeatable profile lookups.", link: national },
-          { title: "Read verified transactions", text: "Page through Florida sales by county or query verified NYC sale histories by ZIP, property, condo unit, or building. Florida dates are reported by month and NYC dates by day.", link: docs },
+          { title: "Read verified transactions", text: "Page through Florida sales by county or query verified NYC sale histories by ZIP, property, condo unit, or building. Florida dates are reported by month and NYC dates by day.", link: { href: "#recorded-sale-examples", label: "See recorded sale requests" } },
         ],
       },
       {
@@ -94,18 +121,23 @@ export const marketingPages: MarketingPage[] = [
     name: "Real Estate MCP",
     title: "Real Estate MCP Server for AI Market Research | Realtors Dashboard",
     description: "Connect an MCP client to search U.S. housing markets, find Florida recorded sales, and look up verified NYC properties and ZIP benchmarks.",
-    heading: "Give your AI assistant real estate data it can cite",
-    intro: "Ask for a county comparison, find recent recorded sales, or benchmark a NYC condo’s price per square foot from a compatible MCP client. The tools return source details and coverage alongside the figures.",
+    updatedOn: "2026-11-30",
+    heading: "Real Estate MCP Server for Recorded Sales and Market Research",
+    intro: "Connect your AI assistant to recorded NYC and Florida property sales and U.S. housing indicators. Ask for the source, reporting period and coverage with each result.",
     primary: { href: "#setup", label: "Connect an MCP client" },
     secondary: { href: "/developers#mcp", label: "Read the MCP guide" },
     example: {
-      title: "Try a market-research question",
+      title: "Look up recorded NYC sales with MCP",
       rows: [
-        ["Ask", "What does the Harris County housing profile report for asking prices and price trends? Include the reporting periods."],
-        ["Tool", "get_housing_market"],
+        ["Ask", "Find the latest published sale in ZIP 10021. Give me the recorded price, sale date and source."],
+        ["Tool", "list_nyc_recorded_sales"],
       ],
-      code: '{ "level": "county", "id": "48201" }',
-      note: "The tool returns the Census, asking-price, and FHFA measures in separate fields.",
+      code: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "list_nyc_recorded_sales", arguments: { zip: "10021", limit: 1 } },
+      }, null, 2),
+      response: JSON.stringify(nycSalesExample.response, null, 2),
+      note: "Selected fields from the tool payload are shown. Use dataset.sourceUrl to cite the source and saleDate for the transaction date. Tool calls require sign-in.",
     },
     sections: [
       {
@@ -113,7 +145,7 @@ export const marketingPages: MarketingPage[] = [
         cards: [
           { title: "Housing market comparisons", text: "Find markets by state, county, city, or ZIP. Ask your assistant to report the geography and source period with each number.", link: national },
           { title: "Florida transfers", text: "Use a county, ZIP, and sale-month range to look up published transactions. Ask for the reported month and recorded price for each result.", link: florida },
-          { title: "NYC pricing benchmarks", text: "Look up a verified condo transaction, retrieve comparable sales, or compare a subject property’s price per square foot with an exact NYC ZIP benchmark.", link: { href: "/tools/nyc-price-per-square-foot", label: "Try the public NYC benchmark tool" } },
+          { title: "NYC recorded prices and comps", text: "Look up a verified condo transaction, retrieve comparable sales, or read recorded price benchmarks for an exact ZIP.", link: { href: "/guides/nyc-condo-market-2026", label: "See recorded NYC condo prices" } },
         ],
       },
       {

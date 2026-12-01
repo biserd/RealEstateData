@@ -31,9 +31,10 @@ function breadcrumbs(page: MarketingPage) {
     '<li aria-current="page">' + escape(page.name) + "</li></ol></nav>";
 }
 
-function example(info: MarketingPage["example"]) {
-  return '<aside class="example" aria-labelledby="example-title"><h2 id="example-title">' + escape(info.title) + "</h2>" +
-    (info.code ? '<pre tabindex="0" aria-label="Example code"><code>' + escape(info.code) + "</code></pre>" : "") +
+function example(info: MarketingPage["example"], id = "example-title", heading = "h2") {
+  return '<aside class="example" aria-labelledby="' + id + '"><' + heading + ' id="' + id + '">' + escape(info.title) + '</' + heading + '>' +
+    (info.code ? '<pre tabindex="0" aria-label="Example request"><code>' + escape(info.code) + "</code></pre>" : "") +
+    (info.response ? '<pre tabindex="0" aria-label="Selected response fields"><code>' + escape(info.response) + "</code></pre>" : "") +
     (info.rows ? '<dl>' + info.rows.map(([label, value]) =>
       "<div><dt>" + escape(label) + "</dt><dd>" + escape(value) + "</dd></div>").join("") + "</dl>" : "") +
     (info.note ? '<p class="example-note">' + escape(info.note) + "</p>" : "") + "</aside>";
@@ -112,7 +113,7 @@ h3 { font-size: 1.13rem; letter-spacing: -.012em; }
 .primary { background: #1259b6; border-color: #1259b6; color: #fff; }
 .primary:hover { background: #0e4591; color: #fff; }
 .example { background: var(--navy); color: var(--navy-ink); border: 1px solid var(--navy-line); border-radius: .85rem; min-width: 0; padding: clamp(1.15rem, 2.7vw, 2rem); }
-.example h2 { font-size: clamp(1.2rem, 2vw, 1.58rem); font-weight: 680; letter-spacing: -.02em; }
+.example h2, .example h3 { font-size: clamp(1.2rem, 2vw, 1.58rem); font-weight: 680; letter-spacing: -.02em; }
 .example pre { margin: 1.15rem 0 0; background: #0b1930; padding: .8rem; border: 1px solid var(--navy-line); border-radius: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .example code { color: #d7e9ff; font: .84rem/1.55 var(--mono); }
 .example dl { margin-top: .85rem; }
@@ -156,5 +157,7 @@ export function dataMarketingHtml(page: MarketingPage) {
     '<section class="hero" aria-labelledby="page-title"><div><h1 id="page-title">' + escape(page.heading) + "</h1>" +
     '<p class="intro">' + escape(page.intro) + '</p><div class="actions">' + link(page.primary.href, page.primary.label, "button primary") +
     link(page.secondary.href, page.secondary.label, "button") + "</div></div>" + example(page.example) + "</section>" +
+    (page.examples?.length ? '<section id="recorded-sale-examples" class="section"><h2>Recorded sale API examples</h2><ul class="card-grid">' +
+      page.examples.map((item, index) => '<li>' + example(item, "recorded-sale-example-" + index, "h3") + '</li>').join("") + "</ul></section>" : "") +
     page.sections.map(section).join("") + coverage + related(page) + support + "</main>" + footer() + "</body></html>";
 }

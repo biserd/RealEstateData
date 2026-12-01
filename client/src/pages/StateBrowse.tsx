@@ -137,7 +137,16 @@ export default function StateBrowse() {
             </div>
           )}
 
-          {stateCode === "NY" && <PublishedZipReports />}
+          {stateCode === "NY" && (
+            <>
+              <section className="mb-8 space-y-2">
+                <h2 className="text-xl font-semibold">Look up NYC property sales records</h2>
+                <p><a className="underline" href="/#nyc-property-search">Search by NYC address or ZIP</a> to find a published property or condo unit and open its recorded sale history. Use <a className="underline" href="https://www.nyc.gov/site/finance/property/acris.page">ACRIS</a> for official deed documents.</p>
+                <p><a className="underline" href="/guides/nyc-condo-market-2026">See recorded condo prices by ZIP</a> or <a className="underline" href="/real-estate-api#recorded-sale-examples">query NYC sale records through the API</a>.</p>
+              </section>
+              <PublishedZipReports />
+            </>
+          )}
           <h2 className="text-xl font-semibold mb-4">Cities in {stateName}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-10">
             {stats?.cities?.map(c => (

@@ -26,7 +26,7 @@ export function Footer() {
   const resourceLinks = [
     { href: "/tools", label: "Free NYC Data Tools" },
     { href: "/tools/nyc-zip-market-snapshot", label: "ZIP Market Snapshot" },
-    { href: "/tools/nyc-price-per-square-foot", label: "Price per Sq Ft Benchmark" },
+    { href: "/tools/nyc-price-per-square-foot", label: "Price per Sq Ft Calculator" },
     { href: "/tools/nyc-neighborhood-momentum", label: "Momentum Checker" },
     { href: "/guides", label: "Guides" },
     { href: "/methodology/opportunity-score", label: "Opportunity Score Explained" },

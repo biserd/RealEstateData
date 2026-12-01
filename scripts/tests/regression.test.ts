@@ -506,7 +506,9 @@ test("critical research screens never present a service failure as zero data", (
   assert.match(neighborhood, /Retry report/);
   assert.match(neighborhood, /throwIfResNotOk/);
   assert.match(tools, /Retry snapshot/);
-  assert.match(tools, /Retry benchmark/);
+  const calculator = tools.slice(tools.indexOf("function PpsfCalculator("), tools.indexOf("function MomentumChecker("));
+  assert.match(calculator, /parsedPrice \/ parsedSqft/);
+  assert.doesNotMatch(calculator, /api\/market|medianPricePerSqft/);
   assert.match(tools, /Retry ranking/);
 });
 
@@ -649,7 +651,9 @@ test("marketing pages advertise working data interfaces and are canonical sitema
   const mcp = dataMarketingHtml(findDataMarketingPage("/real-estate-mcp")!);
   assert.match(api, /\/api\/external\/housing-markets\/county\/48201/);
   assert.match(api, /x-api-key/);
-  assert.match(mcp, /get_housing_market/);
+  assert.match(api, /\/api\/external\/nyc\/sales\?zip=10021&amp;limit=1/);
+  assert.match(api, /\/api\/external\/florida\/sales\?county=palm-beach&amp;zip=33411&amp;limit=1/);
+  assert.match(mcp, /list_nyc_recorded_sales/);
   assert.match(mcp, /https:\/\/realtorsdashboard\.com\/mcp/);
   assert.equal(findDataMarketingPage("/business/unknown"), undefined);
 });

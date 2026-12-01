@@ -298,7 +298,7 @@ export default function Landing() {
               <p className="mb-3 text-sm text-muted-foreground" data-testid="text-hero-trial">
                 Free for 14 days, then ${proMonthlyAmount}/mo · No charge during trial · Cancel anytime
               </p>
-              <div className="mx-auto mt-6 max-w-xl">
+              <div id="nyc-property-search" className="mx-auto mt-6 max-w-xl">
                 <p className="mb-2 text-sm font-semibold">Search NYC properties and condo units</p>
                 <SmartAddressSearch placeholder="Enter a NYC address or ZIP code" />
               </div>

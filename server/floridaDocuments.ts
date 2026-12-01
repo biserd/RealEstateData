@@ -12,6 +12,8 @@ const escape = escapeSitemapXml;
 const pageSize = 50;
 const root = "/florida";
 const insightsPublishedOn = "2026-11-15";
+const palmBeachPath = "/florida/palm-beach";
+const palmBeachSearchReviewedOn = "2026-11-30";
 export const floridaSitemapPath = "/sitemap-florida.xml";
 
 export function isFloridaDocument(pathname: string): boolean {
@@ -26,7 +28,8 @@ export async function floridaSitemap(db: D1Database) {
   const lastmod = getFloridaInsights(release.id, areas) && insightsPublishedOn > dataDate ? insightsPublishedOn : dataDate;
   const paths = [root, ...floridaCounties.map(county => root + "/" + county.slug)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    paths.map(path => "<url><loc>" + escape(SITEMAP_ORIGIN + path) + "</loc><lastmod>" + lastmod + "</lastmod></url>").join("\n") +
+    paths.map(path => "<url><loc>" + escape(SITEMAP_ORIGIN + path) + "</loc><lastmod>" +
+      (path === palmBeachPath && palmBeachSearchReviewedOn > lastmod ? palmBeachSearchReviewedOn : lastmod) + "</lastmod></url>").join("\n") +
     "\n</urlset>\n";
 }
 
@@ -181,13 +184,21 @@ export async function floridaDocument(request: Request, db: D1Database | undefin
       : "Browse " + floridaCount(area.records) + " sale-backed properties in " + county.name +
         " County, Florida, with recorded prices and sale months by ZIP and address.";
     const filters = zip || search || city || use;
+    const primaryCountyPage = !filters && page === 1;
+    const palmBeachPilot = canonical === palmBeachPath && primaryCountyPage;
+    const summary = profile && primaryCountyPage ? countySummary(profile, county.name) : "";
+    const pilotLinks = palmBeachPilot
+      ? '<p><a href="#search-sales">Search by address or ZIP</a> or <a href="/florida/palm-beach?zip=33411#search-sales">try ZIP 33411</a>. ' +
+        'For parcel records, use the <a href="https://pbcpao.gov/index.htm">Palm Beach County Property Appraiser</a>.</p>'
+      : "";
     const searchSection = '<section aria-labelledby="search-sales"><h2 id="search-sales">Search published sales</h2>' +
       (city ? '<p>Postal city: ' + escape(city) + '. <a href="' + canonical + '#search-sales">Clear filters</a>.</p>' : "") +
       form + resultArea + '</section>';
     return html(request, title, description, '<h1>' + escape(title) + "</h1><p>" +
-      floridaCount(area.records) + " sale-backed properties. Latest sale month " + escape(labelFloridaMonth(area.latest_month)) +
-      ".</p>" + sourceNote(release) + (profile && !filters && page === 1 ? countySummary(profile, county.name) : "") +
-      searchSection + (insights && !filters && page === 1 ? countyDetails(county, insights) : ""),
+      floridaCount(area.records) + ' sale-backed properties. Latest published sale month <time datetime="' + escape(area.latest_month) + '">' +
+      escape(labelFloridaMonth(area.latest_month)) + "</time>.</p>" + pilotLinks + sourceNote(release) +
+      (palmBeachPilot ? searchSection + summary : summary + searchSection) +
+      (insights && primaryCountyPage ? countyDetails(county, insights) : ""),
       200, canonical, !url.search);
   } catch (error) {
     console.error("Florida sales publication", error instanceof Error ? error.message : String(error));

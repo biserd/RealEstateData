@@ -53,6 +53,9 @@ function fixtures() {
   insert.run(release, "A", "1 Test Road", "2026-06", 350000);
   insert.run(release, "B", "2 Test Road", "2026-06", 400000);
   insert.run(release, "C", "3 Test Road", "2026-05", 420000);
+  const palmBeach = floridaCounties.find(county => county.slug === "palm-beach")!;
+  fl.sqlite.prepare("INSERT INTO florida_sales VALUES (?,?,'PB1','1 Test Court','WEST PALM BEACH','33411','001','2026-06',410000)")
+    .run(release, palmBeach.code);
   return { ny, fl };
 }
 
@@ -165,6 +168,24 @@ test("authenticated REST and MCP use the same payload and keep discovery public"
     const florida = await result(await createRealtorsMcp({ id: user.id, tier: "pro" }, fl.binding).fetch(
       rpc("tools/call", { name: "search_florida_recorded_sales", arguments: { county: "miami-dade", limit: 1 } })));
     assert.equal(florida.result.structuredContent.records[0].address, "1 Test Road");
+    const floridaExample = await fetch(url + "/api/external/florida/sales?county=palm-beach&zip=33411&limit=1", { headers: header });
+    assert.equal(floridaExample.status, 200);
+    const { data: palmBeach } = await floridaExample.json() as any;
+    assert.equal(palmBeach.dataset.sourceName, "Florida Department of Revenue");
+    assert.equal(palmBeach.records[0].zip, "33411");
+    assert.equal(palmBeach.records[0].saleMonth, "2026-06");
+
+    const nycExample = await fetch(url + "/api/external/nyc/sales?zip=10021&limit=1", { headers: header });
+    assert.equal(nycExample.status, 200);
+    const { data: sales } = await nycExample.json() as any;
+    assert.equal(sales.dataset.sourceName, "NYC Department of Finance and NYC Open Data");
+    assert.equal(sales.records[0].saleDate, "2026-09-02");
+    const mcp = createRealtorsMcp({ id: user.id, tier: "pro" }, fl.binding);
+    const nycTool = await result(await mcp.fetch(rpc("tools/call", { name: "list_nyc_recorded_sales", arguments: { zip: "10021", limit: 1 } })));
+    assert.deepEqual(nycTool.result.structuredContent, sales);
+    const ppsf = await result(await mcp.fetch(rpc("tools/call", { name: "compare_nyc_price_per_square_foot", arguments: { zip: "10021", price: 900000, squareFeet: 750 } })));
+    assert.equal(ppsf.result.structuredContent.subjectPricePerSqFtUsd, 1200);
+    assert.equal(ppsf.result.structuredContent.status, "coverage_gap");
   } finally {
     http.closeAllConnections();
     http.close();

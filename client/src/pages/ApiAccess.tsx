@@ -208,7 +208,7 @@ export default function ApiAccess() {
             <div className="mx-auto mt-10 max-w-3xl" data-testid="api-sample-request">
               <h3 className="mb-3 text-lg font-semibold">Quick example: ZIP-level medians</h3>
               <p className="mb-4 text-sm text-muted-foreground">
-                One request returns median sale price and median price per square foot for a ZIP code &mdash; ideal for embedding in school-rating sites, neighborhood pages, or relocation tools.
+                Read the median recorded sale price, transaction count, and source dates for a published NYC ZIP report.
               </p>
               <div className="overflow-hidden rounded-md border bg-muted/40">
                 <div className="border-b px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">

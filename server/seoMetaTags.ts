@@ -5,7 +5,7 @@ import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
-import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
+import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
@@ -170,15 +170,18 @@ function methodologySectionsHtml(sections: { heading: string; body: string; bull
 
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
-  '/': '2026-11-27',
+  '/': '2026-11-30',
   '/market-intelligence': '2026-11-27',
   '/about': '2026-11-16',
   '/faq': '2026-11-29',
   '/comparisons': '2026-11-29',
+  '/tools': '2026-11-30',
+  '/tools/nyc-price-per-square-foot': '2026-11-30',
+  '/tools/nyc-zip-market-snapshot': '2026-11-30',
   '/methodology/opportunity-score': opportunityScoreMethodology.reviewedOn,
   '/methodology/verified-vs-estimates': verifiedSalesMethodology.reviewedOn,
   '/developers': marketingUpdatedOn,
-  ...Object.fromEntries(marketingPages.map(page => [page.path, marketingUpdatedOn])),
+  ...Object.fromEntries(marketingPages.map(page => [page.path, page.updatedOn ?? marketingUpdatedOn])),
   '/methodology/data-coverage': dataCoverage.reviewedOn,
 };
 
@@ -263,7 +266,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
   },
   '/tools': {
     title: 'Free NYC Real Estate Data Tools - Realtors Dashboard',
-    description: 'Free text-first tools for NYC ZIP recorded-sale snapshots, price-per-square-foot benchmarks, and neighborhood momentum checks.',
+    description: 'Free tools for NYC ZIP recorded-sale snapshots, price-per-square-foot calculation, and neighborhood momentum checks.',
     ogType: 'website',
     canonicalPath: '/tools',
     h1: 'Free NYC real estate data tools',
@@ -271,7 +274,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <p>Answer focused market questions with the current manually published NYC recorded-sales dataset. These tools use no maps, reject misleading geographic fallbacks, and require no signup.</p>
       <ul>
         <li><a href="/tools/nyc-zip-market-snapshot"><strong>NYC ZIP Market Snapshot</strong></a> - recorded pricing, transaction count, price range, trend, and recent verified transfers.</li>
-        <li><a href="/tools/nyc-price-per-square-foot"><strong>NYC Price per Square Foot Benchmark</strong></a> - compare a subject property's calculated price per square foot with an exact-ZIP recorded-sale benchmark.</li>
+        <li><a href="/tools/nyc-price-per-square-foot"><strong>${pricePerSqftCalculator.title}</strong></a> - calculate price per square foot from the property's price and interior area.</li>
         <li><a href="/tools/nyc-neighborhood-momentum"><strong>NYC Neighborhood Momentum Checker</strong></a> - see an eligible ZIP's current rank, score, transaction depth, and momentum classification.</li>
       </ul>
     `,
@@ -281,14 +284,14 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       name: 'Free NYC Real Estate Data Tools',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'NYC ZIP Market Snapshot', url: `${SITE_URL}/tools/nyc-zip-market-snapshot` },
-        { '@type': 'ListItem', position: 2, name: 'NYC Price per Square Foot Benchmark', url: `${SITE_URL}/tools/nyc-price-per-square-foot` },
+        { '@type': 'ListItem', position: 2, name: pricePerSqftCalculator.title, url: `${SITE_URL}/tools/nyc-price-per-square-foot` },
         { '@type': 'ListItem', position: 3, name: 'NYC Neighborhood Momentum Checker', url: `${SITE_URL}/tools/nyc-neighborhood-momentum` },
       ],
     },
   },
   '/tools/nyc-zip-market-snapshot': {
     title: 'NYC ZIP Market Snapshot Tool - Realtors Dashboard',
-    description: 'Check exact published NYC ZIP recorded-sale prices, price per square foot, transaction count, range, and data freshness.',
+    description: 'Check exact published NYC ZIP recorded-sale prices, transaction count, range, and data freshness.',
     ogType: 'website',
     canonicalPath: '/tools/nyc-zip-market-snapshot',
     h1: 'NYC ZIP Market Snapshot',
@@ -296,13 +299,15 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'NYC ZIP Market Snapshot', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${SITE_URL}/tools/nyc-zip-market-snapshot`, isAccessibleForFree: true },
   },
   '/tools/nyc-price-per-square-foot': {
-    title: 'NYC Price per Square Foot Benchmark - Realtors Dashboard',
-    description: "Calculate a property's price per square foot and compare it with an exact published NYC ZIP recorded-sale benchmark.",
+    title: pricePerSqftCalculator.title + ' | Realtors Dashboard',
+    description: pricePerSqftCalculator.description,
     ogType: 'website',
     canonicalPath: '/tools/nyc-price-per-square-foot',
-    h1: 'NYC Price per Square Foot Benchmark',
-    bodyHtml: '<p>Calculate a subject property price per square foot and compare it with the median and interquartile range for an exact eligible ZIP. The result is a recorded-sale research benchmark, not an appraisal or valuation.</p>',
-    jsonLd: { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'NYC Price per Square Foot Benchmark', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', url: `${SITE_URL}/tools/nyc-price-per-square-foot`, isAccessibleForFree: true },
+    h1: pricePerSqftCalculator.title,
+    bodyHtml: `<p>${escapeHtml(pricePerSqftCalculator.formula)}</p>
+      <h2>Compare similar NYC sales</h2><p>${escapeHtml(pricePerSqftCalculator.coverage)}</p>
+      <p><a href="/tools/nyc-zip-market-snapshot">Open NYC ZIP Market Snapshot</a> · <a href="/guides/price-per-square-foot-nyc">How to interpret price per square foot</a></p>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebApplication', name: pricePerSqftCalculator.title, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', url: `${SITE_URL}/tools/nyc-price-per-square-foot`, isAccessibleForFree: true },
   },
   '/tools/nyc-neighborhood-momentum': {
     title: 'NYC Neighborhood Momentum Checker - Realtors Dashboard',
@@ -1441,6 +1446,13 @@ export async function getMetaForUrl(url: string): Promise<PageMeta | null> {
 }
 
 function buildGuideBodyHtml(guide: Guide): string {
+  const table = guide.leadTable;
+  const tableHtml = table
+    ? `<h2 id="guide-benchmark-heading">${escapeHtml(table.title)}</h2>
+      <table aria-labelledby="guide-benchmark-heading"><thead><tr>${table.columns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr></thead>
+      <tbody>${table.rows.map(([label, ...cells]) => `<tr><th scope="row">${escapeHtml(label)}</th>${cells.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p>${escapeHtml(table.note)}</p><p><a href="${escapeHtml(table.source.url)}">${escapeHtml(table.source.label)}</a></p>`
+    : "";
   const sourcesHtml = guide.editorialSources?.length
     ? `<h2>Additional references</h2><ul>${guide.editorialSources.map(
         (source) => `<li><a href="${escapeHtml(source.url)}">${escapeHtml(source.label)}</a></li>`,
@@ -1483,6 +1495,7 @@ function buildGuideBodyHtml(guide: Guide): string {
     <p><em>${escapeHtml(guide.category)} · ${guide.readingMinutes} min read · By the Realtors Dashboard Data Editorial Team</em></p>
     <p>Published ${escapeHtml(guide.publishedDate)} · Last reviewed ${escapeHtml(guide.updatedDate)} · Methodology text-first-market-v1.1.0</p>
     <p>${escapeHtml(guide.intro)}</p>
+    ${tableHtml}
     ${sectionsHtml}
     ${faqsHtml}
     <p><a href="${guide.productLink.href}">${escapeHtml(guide.productLink.label)}</a></p>
