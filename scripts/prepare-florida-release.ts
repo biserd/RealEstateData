@@ -21,6 +21,7 @@ const db = new DatabaseSync(path, { readOnly: true });
 try {
   const release = db.prepare("SELECT id, source_updated_at, start_month FROM florida_releases WHERE id = ?").get(manifest.release);
   if (!release) throw new Error("Manifest release does not exist in the snapshot");
+  const sourceMonth = String(release.source_updated_at).slice(0, 7);
   const countyRecords = db.prepare(
     "SELECT g.county_code, g.records, g.latest_month, count(s.parcel_id) AS actual, max(s.sale_month) AS latest " +
     "FROM florida_coverage g LEFT JOIN florida_sales s ON s.release_id = g.release_id AND s.county_code = g.county_code " +
@@ -30,7 +31,8 @@ try {
   const records = countyRecords.reduce((sum, county) => sum + Number(county.records), 0);
   if (Number(db.prepare("SELECT count(*) AS n FROM florida_sales WHERE release_id = ?").get(manifest.release)?.n) !== records ||
     countyRecords.length !== expected.size || countyRecords.some(row =>
-      !expected.has(Number(row.county_code)) || row.records !== row.actual || row.latest_month !== row.latest || !row.records)) {
+      !expected.has(Number(row.county_code)) || row.records !== row.actual || row.latest_month !== row.latest ||
+      String(row.latest) > sourceMonth || !row.records)) {
     throw new Error("Florida import requires a verified and nonempty snapshot for every county");
   }
 

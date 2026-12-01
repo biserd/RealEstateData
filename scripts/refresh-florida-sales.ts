@@ -64,7 +64,7 @@ async function sourceRevision() {
   return new Date(changed!).toISOString();
 }
 
-export function normalizeFloridaSale(county: County, feature: Feature<SourceFields>, startMonth: string): SaleTuple | null {
+export function normalizeFloridaSale(county: County, feature: Feature<SourceFields>, startMonth: string, endMonth: string): SaleTuple | null {
   const row = feature.attributes;
   const parcel = clean(row.PARCEL_ID);
   const street = clean(row.PHY_ADDR1);
@@ -79,16 +79,17 @@ export function normalizeFloridaSale(county: County, feature: Feature<SourceFiel
     street.length > 80 || unit.length > 40 || /\b(?:REDACTED|CONFIDENTIAL|UNKNOWN|PROTECTED)\b/i.test(street + " " + unit + " " + city) ||
     !/^[a-z][a-z .'-]{1,45}$/i.test(city) || !floridaZip.test(zip) || !Object.hasOwn(floridaUses, use) ||
     !["01", "02"].includes(clean(row.QUAL_CD1)) || clean(row.M_PAR_SAL1) ||
-    !monthFormat.test(month) || month < startMonth || month > currentMonth ||
+    !monthFormat.test(month) || month < startMonth || month > endMonth ||
     !Number.isSafeInteger(price) || price < 50_000 || price > 100_000_000 ||
     !point || !(point.x >= -87.7 && point.x <= -79.7 && point.y >= 24.3 && point.y <= 31.1)) return null;
   const address = unit && unit !== street ? street + " " + unit : street;
   return [county.code, parcel, address, city, zip, use, month, price];
 }
 
-async function collectCounty(db: DatabaseSync, release: string, county: County, bounds: Bounds, startMonth: string) {
-  const completed = db.prepare("SELECT records FROM florida_coverage WHERE release_id = ? AND county_code = ?").get(release, county.code);
-  if (completed) return;
+async function collectCounty(db: DatabaseSync, release: string, county: County, bounds: Bounds, startMonth: string, endMonth: string) {
+  const completed = db.prepare("SELECT latest_month FROM florida_coverage WHERE release_id = ? AND county_code = ?").get(release, county.code);
+  if (completed && String(completed.latest_month) <= endMonth) return;
+  if (completed) db.prepare("DELETE FROM florida_coverage WHERE release_id = ? AND county_code = ?").run(release, county.code);
   db.prepare("DELETE FROM florida_sales WHERE release_id = ? AND county_code = ?").run(release, county.code);
   db.prepare("DELETE FROM florida_conflicts WHERE county_code = ?").run(county.code);
   const insert = db.prepare("INSERT OR IGNORE INTO florida_sales VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
@@ -110,7 +111,7 @@ async function collectCounty(db: DatabaseSync, release: string, county: County, 
       const id = Number(feature.attributes.OBJECTID);
       if (!Number.isSafeInteger(id) || id <= cursor || id > bounds.last_id) throw new Error(county.name + " returned an unordered page");
       cursor = id;
-      const sale = normalizeFloridaSale(county, feature, startMonth);
+      const sale = normalizeFloridaSale(county, feature, startMonth, endMonth);
       if (sale) accepted.push(sale);
     }
     db.exec("BEGIN");
@@ -148,6 +149,9 @@ async function main() {
   const counties = countyArg ? floridaCounties.filter(county => county.slug === countyArg) : floridaCounties;
   if (!counties.length) throw new Error("Unknown Florida county " + countyArg);
   const [updated, bounds] = await Promise.all([sourceRevision(), countyBounds()]);
+  const sourceMonth = updated.slice(0, 7);
+  const endMonth = sourceMonth < currentMonth ? sourceMonth : currentMonth;
+  if (startMonth > endMonth) throw new Error("The requested start month is after the source revision month.");
   const release = "fdor-" + Date.parse(updated) + "-" + startMonth;
   await mkdir(dirname(resolve(output)), { recursive: true });
   const db = new DatabaseSync(output);
@@ -160,7 +164,7 @@ async function main() {
     const results = await Promise.allSettled(Array.from({ length: 4 }, async () => {
       while (next < counties.length) {
         const county = counties[next++];
-        await collectCounty(db, release, county, bounds.get(county.code)!, startMonth);
+        await collectCounty(db, release, county, bounds.get(county.code)!, startMonth, endMonth);
       }
     }));
     for (const result of results) if (result.status === "rejected") throw result.reason;

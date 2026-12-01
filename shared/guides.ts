@@ -197,7 +197,7 @@ const ALL_GUIDES: Guide[] = [
     metaTitle:
       "NYC Condo Market 2026: Recorded-Sale Trends | RD",
     metaDescription:
-      "See Q3 2026 NYC condo sale prices and sample sizes for selected ZIPs. Learn how to compare recorded prices and find relevant condo comps.",
+      "See October 2026 NYC condo sale prices and sample sizes for selected ZIPs. Learn how to compare recorded prices and find relevant condo comps.",
     keyword: "NYC condo prices",
     intent: "Market research",
     category: "Market reports",
@@ -206,25 +206,26 @@ const ALL_GUIDES: Guide[] = [
       label: "Check recorded sales by NYC ZIP code",
     },
     intro:
-      "See what condos sold for in selected Manhattan and Brooklyn ZIP codes in Q3 2026. Use the local median for context, then compare similar units in the same building or nearby.",
+      "See what condos sold for in selected Bronx, Brooklyn, Manhattan, and Queens ZIP codes in October 2026. Use the local median for context, then compare similar units in the same building or nearby.",
     publishedDate: "2026-04-12",
     updatedDate: "2026-11-30",
     readingMinutes: 3,
     leadTable: {
       title: "Recorded condo prices in selected NYC ZIPs",
-      columns: ["ZIP", "Borough", "Q3 2026 median sale price", "Sales"],
+      columns: ["ZIP", "Borough", "October 2026 median sale price", "Sales"],
       rows: [
-        ["10021", "Manhattan", "$1,715,000", "45"],
-        ["10025", "Manhattan", "$1,305,000", "86"],
-        ["11215", "Brooklyn", "$1,595,000", "81"],
+        ["10462", "Bronx", "$259,250", "14"],
+        ["11201", "Brooklyn", "$1,372,500", "19"],
+        ["10025", "Manhattan", "$1,460,000", "19"],
+        ["11101", "Queens", "$1,144,782", "16"],
       ],
-      note: "Sales were recorded from July through September 2026. The dataset uses selected residential condo classes, requires a usable parcel and ZIP, and retains sale prices from $100,000 to $100 million. Each published group has at least 10 sales. Different mixes of units can affect the median.",
-      source: { label: "Download the condo benchmarks and see all filters", url: "https://huggingface.co/datasets/BigAppleDigital/nyc-condo-sale-benchmarks" },
+      note: "These are October sale records in the NYC Department of Finance file updated November 25, 2026. The examples use selected residential condo classes, require a usable parcel and ZIP, and retain sale prices from $100,000 to $100 million. Each shown ZIP has at least 10 sales. Differences in the mix of units can affect the median.",
+      source: { label: "View the official NYC rolling sales data", url: nycRollingSalesUrl },
     },
     sections: [
       {
         heading: "Start with recorded NYC sales",
-        body: `The <a href="${nycRollingSalesUrl}">NYC Department of Finance rolling sales files</a> cover a trailing 12-month period and include property type, ZIP code, sale date, and sale price. Check the period before comparing two figures. A dashboard publication date tells you when its snapshot went live, while the source date tells you how far the underlying records extend.`,
+        body: `The <a href="${nycRollingSalesUrl}">NYC Department of Finance rolling sales files</a> cover a trailing 12-month period and include property type, ZIP code, sale date, and sale price. The <a href="https://huggingface.co/datasets/BigAppleDigital/nyc-condo-sale-benchmarks">January–September condo benchmark download</a> provides ZIP-level quarterly figures for the earlier part of 2026. Compare figures with matching periods and filters.`,
       },
       {
         heading: "Compare ZIP benchmarks with the sample in view",

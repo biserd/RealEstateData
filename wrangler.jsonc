@@ -11,8 +11,8 @@
     },
     {
       "binding": "FL_SALES_DB",
-      "database_name": "realtors-dashboard-florida-20261115",
-      "database_id": "c060da24-091a-4ea5-96c2-40983483cd2a"
+      "database_name": "realtors-dashboard-florida-20261130",
+      "database_id": "1b7092b5-e954-478d-bdbf-585c42a747b3"
     }
   ],
   "workers_dev": true,
