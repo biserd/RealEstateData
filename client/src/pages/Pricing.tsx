@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { Check, X, Zap, Crown, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +63,14 @@ const PREMIUM_FEATURES = [
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false);
   const [, setLocation] = useLocation();
+  const selectedPlan = new URLSearchParams(useSearch()).get("plan");
+  const proPlan = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selectedPlan !== "pro") return;
+    proPlan.current?.scrollIntoView({ block: "start" });
+    proPlan.current?.focus({ preventScroll: true });
+  }, [selectedPlan]);
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
 
@@ -229,7 +237,7 @@ export default function Pricing() {
               Loading...
             </>
           ) : (
-            "Start 14-Day Free Trial"
+            "Start 14-Day Pro Trial"
           )}
         </Button>
       );
@@ -260,6 +268,7 @@ export default function Pricing() {
       return (
         <Button
           className="w-full"
+          variant="outline"
           onClick={() => handleUpgrade("premium")}
           disabled={isPremiumCheckoutPending || isAuthLoading}
           data-testid="button-upgrade-premium"
@@ -270,7 +279,7 @@ export default function Pricing() {
               Loading...
             </>
           ) : (
-            "Start 14-Day Free Trial"
+            "Choose Premium"
           )}
         </Button>
       );
@@ -416,14 +425,14 @@ export default function Pricing() {
           </Card>
 
           {/* Pro Tier */}
-          <Card className="relative border-primary">
+          <Card ref={proPlan} tabIndex={-1} aria-labelledby="pro-plan-title" className="relative scroll-mt-24 border-primary">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2">
               <Badge variant="default">Most Popular</Badge>
             </div>
             <CardHeader>
               <div className="flex items-center gap-2 mb-2">
                 <Crown className="h-5 w-5 text-primary" />
-                <CardTitle>Pro</CardTitle>
+                <CardTitle id="pro-plan-title">Pro</CardTitle>
               </div>
               <CardDescription>
                 Full access to all core features and AI insights

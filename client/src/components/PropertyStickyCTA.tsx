@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,7 +62,7 @@ export function PropertyStickyCTA({
               </div>
             ) : isFree ? (
               <div className="space-y-3">
-                <Link href="/pricing">
+                <Link href={PRO_PRICING_PATH}>
                   <Button className="w-full" data-testid="button-sticky-upgrade">
                     <Crown className="mr-2 h-4 w-4" />
                     Upgrade to Pro
@@ -102,12 +103,6 @@ export function PropertyStickyCTA({
                   <Download className="mr-2 h-4 w-4" />
                   Export Report
                 </Button>
-                <Link href="/pricing">
-                  <Button variant="ghost" size="sm" className="w-full text-xs" data-testid="button-sticky-premium-upsell">
-                    <Sparkles className="mr-1 h-3 w-3" />
-                    Get alerts with Premium
-                  </Button>
-                </Link>
               </div>
             ) : (
               <div className="space-y-3">
@@ -168,7 +163,7 @@ export function PropertyStickyCTA({
                 >
                   <Heart className="h-4 w-4" />
                 </Button>
-                <Link href="/pricing">
+                <Link href={PRO_PRICING_PATH}>
                   <Button size="sm" data-testid="button-mobile-upgrade">
                     <Crown className="mr-1 h-3 w-3" />
                     Pro

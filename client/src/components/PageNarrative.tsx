@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sparkles, Lock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { PremiumCheckoutButton } from "@/components/UnitGating";
+import { ProPricingLink } from "@/components/UnitGating";
 
 interface PageNarrativeProps {
   kind: "unit" | "property";
@@ -17,7 +17,7 @@ interface NarrativeResponse {
 
 const PLACEHOLDER_PARAGRAPHS = [
   "This property sits in a well-tracked submarket with active recent sales, building permits, and price signals that our analysts roll into a unique narrative for every page. The full write-up covers how the unit compares to its building, ZIP medians, and the broader neighborhood trend so you can decide quickly whether it is worth a closer look.",
-  "Paragraph two breaks down value versus comparable benchmarks, recent comparable sales, and any opportunity-score factors driving our internal rating. Premium members see the complete grounded analysis on every unit and property page across the platform.",
+  "The analysis also covers recent comparable sales and the factors that contribute to an opportunity score when one is available.",
 ];
 
 export function PageNarrative({ kind, refId }: PageNarrativeProps) {
@@ -30,7 +30,7 @@ export function PageNarrative({ kind, refId }: PageNarrativeProps) {
   });
 
   // Logged-in users with no narrative yet: show loading then let it generate.
-  // Anon users with no narrative: show blurred placeholder + Premium CTA.
+  // Anon users with no narrative: show blurred placeholder + Pro pricing link.
   const showLockedPlaceholder = !isLoading && !data && !isAuthenticated;
   const showSkeleton = isLoading && !showLockedPlaceholder;
 
@@ -71,12 +71,7 @@ export function PageNarrative({ kind, refId }: PageNarrativeProps) {
                   Unlock a unique, data-grounded summary for every property.
                 </p>
               </div>
-              <PremiumCheckoutButton
-                authenticated={false}
-                size="sm"
-                label="Unlock with Premium"
-                testId="button-premium-narrative"
-              />
+              <ProPricingLink size="sm" testId="button-pro-narrative" />
             </div>
           </div>
         ) : data ? (

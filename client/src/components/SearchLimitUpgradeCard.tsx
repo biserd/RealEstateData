@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Sparkles, Search, Check, ArrowRight, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,7 +26,7 @@ export function SearchLimitUpgradeCard({
 
   const goPricing = () => {
     onDismiss?.();
-    navigate("/pricing");
+    navigate(PRO_PRICING_PATH);
   };
 
   const goSignup = () => {

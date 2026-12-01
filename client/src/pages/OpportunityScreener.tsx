@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch, useLocation } from "wouter";
@@ -240,7 +241,7 @@ export default function OpportunityScreener() {
 
   const handleExportResults = async () => {
     if (!isAuthenticated || isFree) {
-      navigate("/pricing");
+      navigate(PRO_PRICING_PATH);
       return;
     }
     
@@ -641,7 +642,7 @@ export default function OpportunityScreener() {
                       </p>
                       <Button
                         className="mt-4"
-                        onClick={() => navigate("/pricing")}
+                        onClick={() => navigate(PRO_PRICING_PATH)}
                         data-testid="button-upgrade-screener"
                       >
                         <Crown className="mr-2 h-4 w-4" />

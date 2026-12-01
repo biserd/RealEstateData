@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Menu, LogOut, Settings, ChevronDown, TrendingUp, Building2, Heart, Home, Crown, CreditCard, BarChart3, Search, MapPin, Calculator, GitCompare, Code } from "lucide-react";
@@ -300,7 +301,7 @@ export function Header({ onMenuClick, showSearch = true }: HeaderProps) {
                     </Link>
                   )}
                   {isFree ? (
-                    <Link href="/pricing">
+                    <Link href={PRO_PRICING_PATH}>
                       <DropdownMenuItem data-testid="menu-upgrade" className="text-primary">
                         <Crown className="mr-2 h-4 w-4" />
                         Upgrade to Pro
@@ -343,7 +344,7 @@ export function Header({ onMenuClick, showSearch = true }: HeaderProps) {
                     Login
                   </Button>
                 </Link>
-                <Link href="/pricing">
+                <Link href={PRO_PRICING_PATH}>
                   <Button size="sm" data-testid="button-go-pro">
                     <Crown className="h-4 w-4 mr-1" />
                     Go Pro

@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import "../typography.css";
 import { useParams, useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -991,7 +992,7 @@ export default function UnitDetail() {
                       <p className="text-sm text-muted-foreground max-w-md mb-6" data-testid="text-ai-locked-description">
                         Upgrade to Pro for AI-powered investment analysis, market insights, and personalized recommendations for every property.
                       </p>
-                      <Button onClick={() => navigate("/pricing")} data-testid="button-upgrade-ai">
+                      <Button onClick={() => navigate(PRO_PRICING_PATH)} data-testid="button-upgrade-ai">
                         <Crown className="mr-2 h-4 w-4" />
                         Upgrade to Pro
                       </Button>
@@ -1062,14 +1063,12 @@ export default function UnitDetail() {
               <>
                 <LoginGateCard
                   title="Similar units in this building"
-                  description="Sign up free to see comparable units, or unlock full data with Premium."
-                  authenticated={false}
+                  description="Create a free account to see comparable units in this building."
                   testId="card-gate-similar-units"
                 />
                 <LoginGateCard
                   title="Recent sales in this neighborhood"
-                  description="Create a free account to compare recent sales nearby, or upgrade to Premium for unlimited access."
-                  authenticated={false}
+                  description="Create a free account to see recent recorded sales nearby."
                   testId="card-gate-recent-sales"
                 />
               </>

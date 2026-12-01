@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -127,7 +128,7 @@ export function MarketingHeader({ showLogin = true }: MarketingHeaderProps) {
               <Link href="/login">
                 <Button variant="ghost" data-testid="button-login">Log In</Button>
               </Link>
-              <Link href="/pricing">
+              <Link href={PRO_PRICING_PATH}>
                 <Button data-testid="button-get-pro">Get Pro</Button>
               </Link>
             </div>

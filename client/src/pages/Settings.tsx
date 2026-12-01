@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -222,7 +223,7 @@ export default function Settings() {
                         You're on the free tier with limited access to features. Upgrade to Pro to unlock AI assistant, Deal Memo generator, unlimited watchlists, exports, and API access.
                       </p>
                       <div className="flex gap-2">
-                        <Link href="/pricing">
+                        <Link href={PRO_PRICING_PATH}>
                           <Button data-testid="button-upgrade-settings">
                             <Crown className="h-4 w-4 mr-2" />
                             Upgrade to Pro

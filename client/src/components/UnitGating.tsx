@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link } from "wouter";
-import { Lock, Sparkles, Crown, UserPlus, Loader2 } from "lucide-react";
+import { Lock, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -10,56 +9,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useToast } from "@/hooks/use-toast";
-import { startPremiumCheckout } from "@/lib/premiumCheckout";
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 
-interface PremiumCtaProps {
-  authenticated: boolean;
-  label?: string;
-  className?: string;
-  size?: "default" | "sm" | "lg";
-  testId?: string;
+interface ProPricingLinkProps {
+  size?: "default" | "sm";
+  testId: string;
 }
 
-/** Button that starts a Stripe checkout for the Premium plan. */
-export function PremiumCheckoutButton({
-  authenticated,
-  label = "Get Premium",
-  className,
-  size = "default",
-  testId = "button-premium-checkout",
-}: PremiumCtaProps) {
-  const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
-
-  const handleClick = async () => {
-    setLoading(true);
-    try {
-      await startPremiumCheckout({ authenticated });
-    } catch (e) {
-      setLoading(false);
-      toast({
-        title: "Checkout error",
-        description: "We couldn't start checkout. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
+export function ProPricingLink({ size = "default", testId }: ProPricingLinkProps) {
   return (
-    <Button
-      onClick={handleClick}
-      disabled={loading}
-      size={size}
-      className={`bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white ${className || ""}`}
-      data-testid={testId}
-    >
-      {loading ? (
-        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-      ) : (
-        <Sparkles className="h-4 w-4 mr-2" />
-      )}
-      {label}
+    <Button asChild size={size} data-testid={testId}>
+      <Link href={PRO_PRICING_PATH}>
+        <Crown className="mr-2 h-4 w-4" />
+        View Pro Pricing
+      </Link>
     </Button>
   );
 }
@@ -112,12 +75,11 @@ export function PriceGate({ value, authenticated, className, testId }: PriceGate
 interface LoginGateCardProps {
   title: string;
   description: string;
-  authenticated: boolean;
   testId?: string;
 }
 
 /** Replacement card shown to anonymous users in place of a login-gated section. */
-export function LoginGateCard({ title, description, authenticated, testId }: LoginGateCardProps) {
+export function LoginGateCard({ title, description, testId }: LoginGateCardProps) {
   return (
     <Card data-testid={testId} className="border-dashed">
       <CardContent className="flex flex-col items-center text-center p-6 gap-3">
@@ -129,12 +91,10 @@ export function LoginGateCard({ title, description, authenticated, testId }: Log
           <p className="text-xs text-muted-foreground mt-1">{description}</p>
         </div>
         <div className="flex flex-col gap-2 w-full">
-          <PremiumCheckoutButton
-            authenticated={authenticated}
-            size="sm"
-            label="Unlock with Premium"
-            testId="button-premium-gate"
-          />
+          <ProPricingLink size="sm" testId="button-pro-gate" />
+          <Button asChild size="sm" variant="outline">
+            <Link href="/register">Create a Free Account</Link>
+          </Button>
         </div>
       </CardContent>
     </Card>
@@ -143,14 +103,13 @@ export function LoginGateCard({ title, description, authenticated, testId }: Log
 
 interface AnonLimitDialogProps {
   open: boolean;
-  authenticated: boolean;
 }
 
 /**
  * Hard paywall modal shown when an anonymous visitor has viewed more than
  * the free unit-page limit. Cannot be dismissed without action.
  */
-export function AnonLimitDialog({ open, authenticated }: AnonLimitDialogProps) {
+export function AnonLimitDialog({ open }: AnonLimitDialogProps) {
   return (
     <Dialog open={open}>
       <DialogContent
@@ -159,21 +118,19 @@ export function AnonLimitDialog({ open, authenticated }: AnonLimitDialogProps) {
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-purple-500/10 flex items-center justify-center">
-            <Crown className="h-8 w-8 text-purple-500" />
+          <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+            <Crown className="h-8 w-8 text-primary" />
           </div>
           <DialogTitle className="text-xl">You've reached the free preview limit</DialogTitle>
           <DialogDescription className="pt-2">
-            Create a free account to keep browsing unit pages, or upgrade to Premium for unlimited
-            access, exact sale prices, comparable sales, and AI-powered analysis.
+            Create a free account to keep browsing unit pages, or explore Pro for unlimited access and AI-powered analysis.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 pt-4">
-          <PremiumCheckoutButton
-            authenticated={authenticated}
-            label="Continue with Premium"
-            testId="button-anon-limit-premium"
-          />
+          <ProPricingLink testId="button-anon-limit-pro" />
+          <Button asChild variant="outline">
+            <Link href="/register">Create a Free Account</Link>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

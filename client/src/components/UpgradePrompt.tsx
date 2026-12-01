@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Crown, Lock, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -26,10 +27,10 @@ export function UpgradePrompt({ feature, description, compact = false, requiredT
         <span className="text-sm text-muted-foreground flex-1">
           {feature} requires {tierLabel}
         </span>
-        <Link href="/pricing">
+        <Link href={PRO_PRICING_PATH}>
           <Button size="sm" variant="default" className={isPremiumOnly ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600" : ""} data-testid="button-upgrade-compact">
             <Icon className="h-3 w-3 mr-1" />
-            Upgrade
+            View Pro Pricing
           </Button>
         </Link>
       </div>
@@ -48,10 +49,10 @@ export function UpgradePrompt({ feature, description, compact = false, requiredT
         </CardDescription>
       </CardHeader>
       <CardContent className="text-center">
-        <Link href="/pricing">
+        <Link href={PRO_PRICING_PATH}>
           <Button className={isPremiumOnly ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600" : ""} data-testid="button-upgrade-full">
             <Icon className="h-4 w-4 mr-2" />
-            Upgrade to {tierLabel}
+            View Pro Pricing
           </Button>
         </Link>
       </CardContent>
@@ -87,10 +88,10 @@ export function UpgradeModal({ open, onOpenChange, feature, description, require
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 pt-4">
-          <Link href="/pricing">
+          <Link href={PRO_PRICING_PATH}>
             <Button className={`w-full ${isPremiumOnly ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600" : ""}`} data-testid="button-upgrade-modal">
               <Icon className="h-4 w-4 mr-2" />
-              View Plans
+              View Pro Pricing
             </Button>
           </Link>
           <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-close-upgrade-modal">
@@ -133,9 +134,9 @@ export function BlurredContent({ children, feature, description, requiredTier = 
           <p className="text-sm text-muted-foreground mb-4">
             {description || `Unlock ${feature.toLowerCase()} with a ${tierLabel} subscription.`}
           </p>
-          <Link href="/pricing">
+          <Link href={PRO_PRICING_PATH}>
             <Button size="sm" className={isPremiumOnly ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600" : ""} data-testid="button-upgrade-blurred">
-              Upgrade to {tierLabel}
+              View Pro Pricing
             </Button>
           </Link>
         </div>

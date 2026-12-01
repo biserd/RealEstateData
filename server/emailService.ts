@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "../shared/subscriptionPlans";
 // Cloudflare Email Service. Workers use the native send_email binding; local
 // Node development may use Cloudflare's REST API with an account ID/token.
 interface CloudflareEmailAddress {
@@ -170,7 +171,7 @@ export async function sendWelcomeEmail(userEmail: string, firstName?: string | n
       <li>PDF report exports</li>
       <li>Developer API access</li>
     </ul>
-    <a href="https://realtorsdashboard.com/pricing" style="display: inline-block; background: white; color: #2563eb; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 12px;">View Pricing</a>
+    <a href="https://realtorsdashboard.com${PRO_PRICING_PATH}" style="display: inline-block; background: white; color: #2563eb; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 12px;">View Pro Pricing</a>
   </div>
   
   <p style="color: #475569; font-size: 16px;">

@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, BarChart3, Target, Shield, Zap, MapPin, TrendingUp, Building2, Receipt, Database, Loader2, Code, Heart, FileText, Crown, Bell, CheckCircle, Home as HomeIcon, Flame, Activity, Sparkles, ArrowUpRight } from "lucide-react";
+import { ArrowRight, BarChart3, Target, Shield, Zap, MapPin, TrendingUp, Building2, Receipt, Database, Code, Heart, FileText, Crown, Bell, CheckCircle, Home as HomeIcon, Flame, Activity, Sparkles, ArrowUpRight } from "lucide-react";
 import { ScoreDriversList } from "@/components/ScoreDriversList";
 import { SmartAddressSearch } from "@/components/SmartAddressSearch";
 import { Button } from "@/components/ui/button";
@@ -9,11 +9,9 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/JsonLd";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 import { generateOpportunitySlug } from "@/lib/propertySlug";
-import { SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
+import { PRO_PRICING_PATH, SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { useEffect, useRef, useState } from "react";
 import type { HomepageStats } from "@shared/homepageStats";
 import { publishedHomepageSnapshot } from "@shared/publishedHomepageSnapshot";
@@ -82,7 +80,6 @@ interface TrendingArea {
 }
 
 export default function Landing() {
-  const { toast } = useToast();
   const statsSection = useNearViewport();
   const opportunitiesSection = useNearViewport();
   const trendingSection = useNearViewport();
@@ -155,29 +152,6 @@ export default function Landing() {
 
   const proMonthlyPrice = SUBSCRIPTION_PLANS.pro.prices.month;
   const proMonthlyAmount = proMonthlyPrice.unit_amount / 100;
-
-  const guestCheckoutMutation = useMutation({
-    mutationFn: async (priceId: string) => {
-      const response = await apiRequest("POST", "/api/checkout/guest", { priceId });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to start checkout. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleGetPro = () => {
-    guestCheckoutMutation.mutate(proMonthlyPrice.id);
-  };
 
   const formatNumber = (num: number): string => num.toLocaleString("en-US");
 
@@ -281,18 +255,13 @@ export default function Landing() {
                 <Button asChild size="lg" className="h-14 px-6 text-base">
                   <a href="/housing-markets">Explore U.S. housing markets <ArrowRight className="ml-2 h-5 w-5" /></a>
                 </Button>
-                <Button
+                <Button asChild
                   size="lg"
                   variant="outline"
                   className="h-14 px-6 text-base"
                   data-testid="button-hero-get-pro"
-                  onClick={handleGetPro}
-                  disabled={guestCheckoutMutation.isPending}
                 >
-                  {guestCheckoutMutation.isPending ? (
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  ) : null}
-                  Start 14-Day Pro Trial
+                  <Link href={PRO_PRICING_PATH}>View Pro Pricing</Link>
                 </Button>
               </div>
               <p className="mb-3 text-sm text-muted-foreground" data-testid="text-hero-trial">
@@ -824,18 +793,12 @@ export default function Landing() {
               Instead of scanning every listing manually, use the Opportunity Score to focus on properties with pricing, liquidity, and market signals that may deserve deeper review.
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button
+              <Button asChild
                 size="lg"
                 className="h-12 px-8"
                 data-testid="button-reassurance-trial"
-                onClick={handleGetPro}
-                disabled={guestCheckoutMutation.isPending}
               >
-                {guestCheckoutMutation.isPending ? (
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                ) : null}
-                Start 14-Day Free Trial
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <Link href={PRO_PRICING_PATH}>View Pro Pricing <ArrowRight className="ml-2 h-5 w-5" /></Link>
               </Button>
               <Link href="/investment-opportunities">
                 <Button size="lg" variant="outline" className="h-12 px-8" data-testid="link-reassurance-screener">
@@ -855,18 +818,12 @@ export default function Landing() {
               Join investors, agents, and analysts using Realtors Dashboard to make 
               smarter real estate decisions.
             </p>
-            <Button 
+            <Button asChild
               size="lg" 
               className="h-12 px-8 text-lg" 
               data-testid="button-cta"
-              onClick={handleGetPro}
-              disabled={guestCheckoutMutation.isPending}
             >
-              {guestCheckoutMutation.isPending ? (
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              ) : null}
-              Get Pro - ${proMonthlyAmount}/mo
-              <ArrowRight className="ml-2 h-5 w-5" />
+              <Link href={PRO_PRICING_PATH}>Get Pro for ${proMonthlyAmount}/mo <ArrowRight className="ml-2 h-5 w-5" /></Link>
             </Button>
           </div>
         </section>

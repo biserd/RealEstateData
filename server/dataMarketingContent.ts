@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "../shared/subscriptionPlans";
 import { datasetOperations } from "../shared/datasetOperations";
 import { developerDocs } from "../shared/developerDocs";
 
@@ -108,7 +109,7 @@ export const marketingPages: MarketingPage[] = [
       {
         id: "setup", title: "Make your first request", ordered: true,
         cards: [
-          { title: "Choose Pro", text: "An active Pro subscription can create a REST API key.", link: { href: "/pricing", label: "View plans" } },
+          { title: "Choose Pro", text: "An active Pro subscription can create a REST API key.", link: { href: PRO_PRICING_PATH, label: "View Pro pricing" } },
           { title: "Create your API key", text: "Sign in, open Settings, and go to API Access. Store the key on your backend and send it in the x-api-key request header.", link: { href: "/settings", label: "Open Settings" } },
           { title: "Check the response and limits", text: "Start with dataset discovery, then choose an exact geography or follow the pagination fields. Use the rate-limit headers to manage request volume.", link: docs },
         ],

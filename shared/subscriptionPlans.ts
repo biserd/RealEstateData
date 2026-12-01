@@ -1,3 +1,5 @@
+export const PRO_PRICING_PATH = "/pricing?plan=pro";
+
 /** Public, fixed Stripe catalog for the RealtorsDashboard live account.
  * Change the Price ID and displayed amount together when publishing a new price.
  * These IDs are public identifiers, never Stripe API credentials.

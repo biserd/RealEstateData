@@ -1,4 +1,4 @@
-import { PUBLIC_SUBSCRIPTION_PRODUCTS } from "@shared/subscriptionPlans";
+import { PRO_PRICING_PATH, PUBLIC_SUBSCRIPTION_PRODUCTS } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
 import type { Express } from "express";
 import { type Server } from "http";
@@ -88,7 +88,7 @@ async function checkUsageLimit(req: any, res: any, actionType: ActionType, prope
           ? "Sign in to unlock full property data or export reports."
           : `Usage limit reached for ${actionType === "search" ? "searches" : actionType === "property_unlock" ? "full property insights" : "PDF exports"}.`,
         upgrade: !requiresSignIn,
-        upgradeUrl: requiresSignIn ? "/login" : "/pricing",
+        upgradeUrl: requiresSignIn ? "/login" : PRO_PRICING_PATH,
         remaining: decision.remaining,
         limit: decision.limit,
         resetAt: decision.resetAt,
@@ -104,7 +104,7 @@ async function checkUsageLimit(req: any, res: any, actionType: ActionType, prope
       res.status(429).json({
         message: `Daily limit reached for ${actionType === 'search' ? 'searches' : actionType === 'property_unlock' ? 'Full Property Insights' : 'PDF exports'}. Upgrade to Pro for unlimited access.`,
         upgrade: true,
-        upgradeUrl: "/pricing",
+        upgradeUrl: PRO_PRICING_PATH,
         remaining: result.remaining,
         limit: result.limit,
       });
@@ -134,7 +134,7 @@ async function checkUsageLimit(req: any, res: any, actionType: ActionType, prope
     res.status(429).json({
       message: `Daily limit reached for ${actionType === 'search' ? 'searches' : actionType === 'property_unlock' ? 'Full Property Insights' : 'PDF exports'}. Sign up or upgrade to Pro for unlimited access.`,
       upgrade: true,
-      upgradeUrl: "/pricing",
+      upgradeUrl: PRO_PRICING_PATH,
       remaining: 0,
       limit: limit,
     });
@@ -195,7 +195,7 @@ const requirePro = async (req: any, res: any, next: any) => {
       return res.status(403).json({ 
         message: "Pro subscription required",
         upgrade: true,
-        upgradeUrl: "/pricing"
+        upgradeUrl: PRO_PRICING_PATH
       });
     }
     
@@ -222,7 +222,7 @@ const requirePremium = async (req: any, res: any, next: any) => {
       return res.status(403).json({ 
         message: "Premium subscription required",
         upgrade: true,
-        upgradeUrl: "/pricing"
+        upgradeUrl: PRO_PRICING_PATH
       });
     }
     
@@ -1482,7 +1482,7 @@ Sitemap: ${baseUrl}/sitemap.xml
         return res.status(429).json({
           message: "Daily limit reached for Full Property Insights. Upgrade to Pro for unlimited access.",
           upgrade: true,
-          upgradeUrl: "/pricing",
+          upgradeUrl: PRO_PRICING_PATH,
           remaining: result.remaining,
           limit: result.limit,
         });

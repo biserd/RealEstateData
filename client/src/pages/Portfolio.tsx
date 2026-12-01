@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -109,16 +110,15 @@ function PremiumGate() {
         <div className="mb-6 rounded-full bg-primary/10 p-4">
           <Sparkles className="h-12 w-12 text-primary" />
         </div>
-        <h1 className="mb-2 text-2xl font-bold">Premium Feature</h1>
+        <h1 className="mb-2 text-2xl font-bold">Portfolio Dashboard</h1>
         <p className="mb-6 max-w-md text-muted-foreground">
-          The Portfolio Dashboard provides aggregated insights across all your saved properties. 
-          Upgrade to Premium to unlock this powerful multi-property analysis tool.
+          Portfolio analysis across your saved properties is included with Premium.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/pricing">
+          <Link href={PRO_PRICING_PATH}>
             <Button data-testid="button-portfolio-upgrade">
               <Crown className="mr-2 h-4 w-4" />
-              Upgrade to Premium
+              View Pro Pricing
             </Button>
           </Link>
           <Link href="/watchlists">

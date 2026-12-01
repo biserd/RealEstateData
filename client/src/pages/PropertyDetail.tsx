@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -324,7 +325,7 @@ export default function PropertyDetail() {
       return;
     }
     if (isFree && !subLoading) {
-      navigate("/pricing");
+      navigate(PRO_PRICING_PATH);
       return;
     }
     setIsExportingReport(true);
@@ -367,7 +368,7 @@ export default function PropertyDetail() {
       return;
     }
     if (isFree && !subLoading) {
-      navigate("/pricing");
+      navigate(PRO_PRICING_PATH);
       return;
     }
     setIsExportingCsv(true);
@@ -847,7 +848,7 @@ export default function PropertyDetail() {
                     </Button>
                   ) : (
                     <Button
-                      onClick={() => navigate("/pricing")}
+                      onClick={() => navigate(PRO_PRICING_PATH)}
                       data-testid="button-upgrade-property"
                     >
                       <Crown className="mr-2 h-4 w-4" />
@@ -942,7 +943,7 @@ export default function PropertyDetail() {
                     </Button>
                   ) : (
                     <Button
-                      onClick={() => navigate("/pricing")}
+                      onClick={() => navigate(PRO_PRICING_PATH)}
                       data-testid="button-upgrade-comps"
                     >
                       <Crown className="mr-2 h-4 w-4" />
@@ -992,7 +993,7 @@ export default function PropertyDetail() {
                     </Button>
                   ) : (
                     <Button
-                      onClick={() => navigate("/pricing")}
+                      onClick={() => navigate(PRO_PRICING_PATH)}
                       data-testid="button-upgrade-investment"
                     >
                       <Crown className="mr-2 h-4 w-4" />
@@ -1027,7 +1028,7 @@ export default function PropertyDetail() {
               <PropertyAIInsights 
                 propertyId={id!}
                 onUpgrade={() => {
-                  navigate("/pricing");
+                  navigate(PRO_PRICING_PATH);
                 }}
               />
               
@@ -1057,7 +1058,7 @@ export default function PropertyDetail() {
                       <p className="mb-4 max-w-md text-sm text-muted-foreground">
                         Ask follow-up questions about this property and get AI-powered answers based on real data.
                       </p>
-                      <Link href="/pricing">
+                      <Link href={PRO_PRICING_PATH}>
                         <Button size="sm" data-testid="button-upgrade-ai">
                           <Crown className="mr-2 h-4 w-4" />
                           Upgrade to Pro

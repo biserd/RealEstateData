@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { FileText, Download, Loader2, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, XCircle, LogIn, Crown } from "lucide-react";
@@ -203,7 +204,7 @@ export function DealMemo({ propertyId }: DealMemoProps) {
             <p className="mb-6 text-sm text-muted-foreground max-w-xs">
               Deal Memo generates comprehensive investment analysis with AI-powered pricing insights, risk assessment, and recommendations. Upgrade to Pro to unlock this feature.
             </p>
-            <Link href="/pricing" className="w-full">
+            <Link href={PRO_PRICING_PATH} className="w-full">
               <Button className="w-full" data-testid="button-upgrade-deal-memo">
                 <Crown className="mr-2 h-4 w-4" />
                 Upgrade to Pro

@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -1361,7 +1362,7 @@ export default function InvestmentCalculator() {
                       </div>
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <Button variant="outline" size="sm" onClick={() => navigate("/pricing")} data-testid="button-unlock-market-context">
+                      <Button variant="outline" size="sm" onClick={() => navigate(PRO_PRICING_PATH)} data-testid="button-unlock-market-context">
                         <Lock className="mr-1 h-3 w-3" />
                         Unlock Market Context
                       </Button>

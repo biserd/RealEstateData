@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearch, useLocation } from "wouter";
 import { Shield, HardHat, Train, Trees, Droplets, Building2, MapPin, ArrowRight, Lock, DollarSign, Home, Activity, TrendingUp, TrendingDown, BarChart3, Minus, History } from "lucide-react";
@@ -530,7 +531,7 @@ export default function NeighborhoodReport() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => navigate("/pricing")}
+                            onClick={() => navigate(PRO_PRICING_PATH)}
                             data-testid={`button-unlock-${key}`}
                           >
                             <Lock className="mr-1 h-3 w-3" />

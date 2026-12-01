@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -129,7 +130,7 @@ export default function ApiAccess() {
                 Everything you need to power real estate analytics at scale.
               </p>
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-                <Link href="/pricing">
+                <Link href={PRO_PRICING_PATH}>
                   <Button size="lg" className="h-12 px-8" data-testid="button-get-api-access">
                     Get API Access
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -303,7 +304,7 @@ export default function ApiAccess() {
                 ))}
               </ul>
               <div className="mt-6 text-center">
-                <Link href="/pricing">
+                <Link href={PRO_PRICING_PATH}>
                   <Button size="lg" data-testid="button-request-api-access">
                     Request API Access
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -333,7 +334,7 @@ export default function ApiAccess() {
                       </li>
                     ))}
                   </ul>
-                  <Link href="/pricing">
+                  <Link href={PRO_PRICING_PATH}>
                     <Button className="w-full" size="lg" data-testid="button-upgrade-pro">
                       Upgrade to Pro
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -360,7 +361,7 @@ export default function ApiAccess() {
                   Read the Docs
                 </Button>
               </Link>
-              <Link href="/pricing">
+              <Link href={PRO_PRICING_PATH}>
                 <Button size="lg" data-testid="button-get-started">
                   Get Started
                   <ArrowRight className="ml-2 h-4 w-4" />

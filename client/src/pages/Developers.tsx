@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, type ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -502,7 +503,7 @@ export default function Developers() {
                 Get API Key
               </Button>
             </Link>
-            <Link href="/pricing">
+            <Link href={PRO_PRICING_PATH}>
               <Button variant="outline" data-testid="button-view-pricing">
                 View Pricing
               </Button>

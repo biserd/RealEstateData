@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { Link } from "wouter";
 import { MarketingLayout } from "@/components/layouts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -206,7 +207,7 @@ export default function Comparisons() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/pricing">
+              <Link href={PRO_PRICING_PATH}>
                 <Button data-testid="button-comparisons-pricing">
                   See pricing
                   <ArrowRight className="ml-2 h-4 w-4" />

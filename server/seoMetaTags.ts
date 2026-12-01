@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
 import { db } from './db';
 import { sql } from 'drizzle-orm';
@@ -361,7 +362,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <h2>Opportunity Score</h2>
       <p>${escapeHtml(opportunityScoreMethodology.intro)} <a href="/methodology/opportunity-score">Read how it is computed</a>.</p>
       <h2>Pricing</h2>
-      <p>Free tier for browsing. Pro at $59/month for AI deal memos, exports, and the developer API. Premium for portfolio tools. <a href="/pricing">See pricing</a>.</p>
+      <p>Free tier for browsing. Pro at $59/month for AI deal memos, exports, and the developer API. Premium for portfolio tools. <a href="${PRO_PRICING_PATH}">See Pro pricing</a>.</p>
     `,
     jsonLd: FAQ_JSONLD,
   },
@@ -524,7 +525,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <p>Redfin combines brokerage and listing search. Realtors Dashboard is not a brokerage and currently focuses on published recorded-sale research rather than live-listing discovery.</p>
       <h2>Realtors Dashboard vs PropStream</h2>
       <p>PropStream focuses on owner-data and lead-generation workflows. Realtors Dashboard focuses on NYC recorded-sale screening, transparent methodology, and reproducible comparisons. Product scope and third-party features change, so verify each vendor's current documentation before purchasing.</p>
-      <p><a href="/pricing">See pricing</a> or <a href="/methodology/opportunity-score">read the methodology</a>.</p>
+      <p><a href="${PRO_PRICING_PATH}">See Pro pricing</a> or <a href="/methodology/opportunity-score">read the methodology</a>.</p>
     `,
   },
 };

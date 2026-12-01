@@ -1,3 +1,4 @@
+import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch, useLocation } from "wouter";
@@ -107,7 +108,7 @@ export default function PropertyComparison() {
     if (selectedProperties.find((p) => p.id === property.id)) return;
     if (selectedProperties.length >= maxProperties) {
       if (isFree) {
-        navigate("/pricing");
+        navigate(PRO_PRICING_PATH);
       }
       return;
     }
