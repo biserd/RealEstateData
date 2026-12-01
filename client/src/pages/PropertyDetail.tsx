@@ -1,3 +1,4 @@
+import { publishedSaleDescription } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "wouter";
@@ -483,11 +484,7 @@ export default function PropertyDetail() {
   const seoTitle = property.address 
     ? `${fullAddress} - Property Details`
     : "Property Details";
-  const seoDescription = [
-    `Published property record for ${fullAddress}.`,
-    property.lastSalePrice && `Last recorded sale: ${formatPrice(property.lastSalePrice)}${property.lastSaleDate ? " on " + formatDate(property.lastSaleDate) : ""}.`,
-    property.sqft && `Recorded floor area: ${property.sqft.toLocaleString("en-US")} square feet.`,
-  ].filter(Boolean).join(" ");
+  const seoDescription = publishedSaleDescription("property", fullAddress);
 
   return (
     <>

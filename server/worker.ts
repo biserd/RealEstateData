@@ -338,7 +338,7 @@ async function resolveDocumentMeta(path: string, search: string, ctx: ExecutionC
   // Cache only the metadata from the shared publication, with no account or
   // request-header data. Keep a short TTL so eligibility changes take effect.
   const key = fallback && new Request(new URL(
-    `/_rd-public-metadata/v2/${publishedSitemap.datasetVersionId}/${encodeURIComponent(fallback.canonicalPath)}`,
+    `/_rd-public-metadata/v3/${publishedSitemap.datasetVersionId}/${encodeURIComponent(fallback.canonicalPath)}`,
     "https://realtorsdashboard.com",
   ));
   const cache = (caches as unknown as { default: Cache }).default;

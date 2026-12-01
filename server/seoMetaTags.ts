@@ -1,3 +1,4 @@
+import { publishedSaleDescription } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
 import { db } from './db';
@@ -677,20 +678,7 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
     const medianPrice = stats.median_price ? Number(stats.median_price) : null;
     const buildingSaleCount = stats.sale_count ? Number(stats.sale_count) : 0;
 
-    const descParts: string[] = [];
-    if (price) descParts.push(`last sold ${price}`);
-    if (beds) descParts.push(`${beds} bed${beds === 1 ? '' : 's'}`);
-    if (baths) descParts.push(`${baths} bath${baths === 1 ? '' : 's'}`);
-    if (sqftNum) descParts.push(`${sqftNum.toLocaleString()} sqft`);
-    if (medianPrice && buildingSaleCount >= 3) {
-      descParts.push(`building median ${formatPrice(medianPrice)} (${buildingSaleCount} recent sales)`);
-    }
-    let description = `${displayAddress}${locationParts ? ` in ${locationParts}` : ''}. `;
-    description += descParts.length
-      ? descParts.join(', ') + '. '
-      : '';
-    description += 'Recorded sale history, building comps, and source-backed market context.';
-    description = description.slice(0, 158);
+    const description = publishedSaleDescription("unit", [displayAddress, locationParts].filter(Boolean).join(", "));
 
     // Build the noscript body — this is what crawlers actually index.
     const factsList = [
@@ -979,17 +967,7 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
     const locationParts = [city, state, zip].filter(Boolean).join(', ');
     const title = `${address}${zip ? ` · ${zip}` : ''} | Realtors Dashboard`;
 
-    const descParts: string[] = [];
-    if (type) descParts.push(type);
-    if (price) descParts.push(`est. ${price}`);
-    if (lastSalePriceNum) descParts.push(`last sold ${formatPrice(lastSalePriceNum)}`);
-    if (sqftNum) descParts.push(`${sqftNum.toLocaleString()} sqft`);
-    if (score && score >= 60) descParts.push(`opportunity score ${score}/100`);
-
-    let description = `${address}${locationParts ? `, ${locationParts}` : ''}`;
-    if (descParts.length) description += ` — ${descParts.join(', ')}`;
-    description += '. Recorded sale history, comparable sales, and source-backed neighborhood context.';
-    description = description.slice(0, 158);
+    const description = publishedSaleDescription("property", [address, locationParts].filter(Boolean).join(", "));
 
     const factsHtml = [
       type ? `<li><strong>Property type:</strong> ${escapeHtml(type)}</li>` : '',

@@ -1,3 +1,4 @@
+import { publishedSaleDescription } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import "../typography.css";
 import { useParams, useLocation, Link } from "wouter";
@@ -667,11 +668,10 @@ export default function UnitDetail() {
     : unit.unitBbl.slice(-4);
 
   const seoTitle = `${unit.unitDisplayAddress || (unit.buildingDisplayAddress + ", " + unitTitle)} | ${unit.borough || "NYC"} Condo | Realtors Dashboard`;
-  const seoDescription = [
-    `Published condo record for ${unit.unitDisplayAddress || unit.buildingDisplayAddress || unitTitle}.`,
+  const seoDescription = publishedSaleDescription("unit", [
+    unit.unitDisplayAddress || `${unit.buildingDisplayAddress}, ${unitTitle}`,
     [unit.borough, unit.zipCode].filter(Boolean).join(" "),
-    lastSale && `Recorded sale: $${lastSale.salePrice.toLocaleString("en-US")} on ${lastSale.saleDate.slice(0, 10)}.`,
-  ].filter(Boolean).join(" ");
+  ].filter(Boolean).join(", "));
 
   return (
     <AppLayout>

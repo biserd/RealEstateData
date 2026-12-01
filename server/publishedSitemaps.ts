@@ -1,3 +1,4 @@
+import { publishedSaleDescription } from "../shared/publishedSaleDescription";
 import snapshotData from "./publishedSitemapSnapshot.json";
 import { getStaticSitemapEntries, type PageMeta } from "./seoMetaTags";
 import { escapeSitemapXml, SITEMAP_ORIGIN, SITEMAP_PAGE_SIZE, type SitemapRecord, type SitemapSnapshot } from "./sitemapSnapshot";
@@ -141,7 +142,7 @@ export function getPublishedPageFallback(pathname: string, search: string): Page
   return {
     title: `${label} | Realtors Dashboard`,
     h1: label,
-    description: `${label}. ${sale}`.slice(0, 158),
+    description: neighborhood ? `${label}. ${sale}` : publishedSaleDescription(path.startsWith("/unit/") ? "unit" : "property", label),
     canonicalPath: path,
     lastTransfer: salePrice && saleDate ? { salePrice, saleDate } : undefined,
     ogType: "website",
