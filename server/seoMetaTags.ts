@@ -7,7 +7,7 @@ import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
-import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
+import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, opportunityScreenerCopy, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
@@ -174,6 +174,7 @@ export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-30',
   '/market-intelligence': '2026-11-27',
+  '/investment-opportunities': opportunityScreenerCopy.reviewedOn,
   '/about': '2026-11-16',
   '/faq': '2026-11-29',
   '/comparisons': '2026-11-29',
@@ -251,12 +252,12 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     bodyHtml: `<p>The NYC publication dated ${publishedHomepageSnapshot.publishedAt.slice(0, 10)} covers ${publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets and ${publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units.</p><p><a href="/browse/ny">Browse NYC ZIP reports and recorded sales</a> or <a href="/housing-markets">compare housing indicators across all 50 states and Washington, DC</a>.</p>`,
   },
   '/investment-opportunities': {
-    title: 'Investment Opportunities - Realtors Dashboard',
-    description: 'Screen source-backed NYC recorded-sale records with a deterministic Opportunity Score and reproducible comparable-sale context.',
+    title: opportunityScreenerCopy.title,
+    description: opportunityScreenerCopy.description,
     ogType: 'website',
     canonicalPath: '/investment-opportunities',
-    h1: 'Investment Opportunities',
-    bodyHtml: '<p>Filter underpriced properties by state, price, opportunity score, and property type. Each result is scored 0-100 against verified comparable sales.</p>',
+    h1: opportunityScreenerCopy.h1,
+    bodyHtml: `<p>${escapeHtml(opportunityScreenerCopy.intro)}</p><p><a href="/methodology/opportunity-score">How the Opportunity Score works</a> · <a href="/browse/ny">Browse published NYC ZIP reports</a></p>`,
   },
   '/up-and-coming': {
     title: 'Up & Coming ZIP Codes - Realtors Dashboard',

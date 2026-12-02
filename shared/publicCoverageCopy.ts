@@ -75,6 +75,14 @@ export const dataCoverage = {
   ],
 };
 
+export const opportunityScreenerCopy = {
+  title: "NYC Property Opportunity Screener | Realtors Dashboard",
+  h1: "NYC Property Opportunity Screener",
+  description: "Screen NYC condo sale records and building estimates. Use the Opportunity Score and available sales benchmarks to build a shortlist.",
+  intro: "Review recorded NYC condo sales and separately labeled building estimates. Use the Opportunity Score and available benchmarks to decide which records to investigate.",
+  reviewedOn: "2026-12-02",
+} as const;
+
 export const opportunityScoreMethodology = {
   title: "Opportunity Score Explained",
   metaTitle: "Opportunity Score Explained - How We Rate Properties | Realtors Dashboard",

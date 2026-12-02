@@ -1,4 +1,6 @@
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
+import { opportunityScreenerCopy } from "@shared/publicCoverageCopy";
+import { SEO } from "@/components/SEO";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearch, useLocation } from "wouter";
@@ -293,6 +295,11 @@ export default function OpportunityScreener() {
 
   return (
     <AppLayout showSearch={false}>
+      <SEO
+        title={opportunityScreenerCopy.title}
+        description={opportunityScreenerCopy.description}
+        canonicalUrl="https://realtorsdashboard.com/investment-opportunities"
+      />
       <div className="flex h-[calc(100vh-4rem)]">
         <aside className="hidden w-80 flex-shrink-0 border-r lg:block">
           <FilterPanel
@@ -307,10 +314,9 @@ export default function OpportunityScreener() {
           <div className="sticky top-0 z-10 border-b bg-background px-4 py-4 md:px-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-2">
-                <h1 className="text-xl font-semibold">Opportunity Screener</h1>
+                <h1 className="text-xl font-semibold">{opportunityScreenerCopy.h1}</h1>
                 <p className="max-w-2xl text-sm text-muted-foreground" data-testid="text-screener-proof">
-                  <span className="font-semibold text-foreground">Built for faster first-pass deal screening.</span>{" "}
-                  Use the Opportunity Score to identify properties that may be priced below nearby or building-level benchmarks, then review the underlying signals before deciding what to investigate further.
+                  {opportunityScreenerCopy.intro}
                 </p>
                 <Tabs value={entityType} onValueChange={(v) => setEntityType(v as "properties" | "units")}>
                   <TabsList data-testid="tabs-entity-type">
