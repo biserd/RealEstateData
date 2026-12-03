@@ -1,4 +1,4 @@
-import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
+import { PRO_PRICING_PATH, SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -321,7 +321,7 @@ export default function ApiAccess() {
                     Full API access is included with your Pro subscription
                   </CardDescription>
                   <div className="pt-4">
-                    <span className="text-4xl font-bold">$59</span>
+                    <span className="text-4xl font-bold">${SUBSCRIPTION_PLANS.pro.prices.month.unit_amount / 100}</span>
                     <span className="text-muted-foreground">/month</span>
                   </div>
                 </CardHeader>

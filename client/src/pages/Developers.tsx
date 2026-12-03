@@ -505,7 +505,7 @@ export default function Developers() {
             </Link>
             <Link href={PRO_PRICING_PATH}>
               <Button variant="outline" data-testid="button-view-pricing">
-                View Pricing
+                View Pro pricing
               </Button>
             </Link>
           </div>

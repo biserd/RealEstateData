@@ -118,7 +118,7 @@ function PremiumGate() {
           <Link href={PRO_PRICING_PATH}>
             <Button data-testid="button-portfolio-upgrade">
               <Crown className="mr-2 h-4 w-4" />
-              View Pro Pricing
+              Compare plans
             </Button>
           </Link>
           <Link href="/watchlists">

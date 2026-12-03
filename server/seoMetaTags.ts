@@ -1,5 +1,5 @@
 import { publishedSaleDescription } from "@shared/publishedSaleDescription";
-import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
+import { PRO_PRICING_PATH, SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
 import { db } from './db';
 import { sql } from 'drizzle-orm';
@@ -28,6 +28,8 @@ export interface PageMeta {
 
 const SITE_NAME = 'Realtors Dashboard';
 const SITE_URL = 'https://realtorsdashboard.com';
+const proMonthlyAmount = SUBSCRIPTION_PLANS.pro.prices.month.unit_amount / 100;
+const premiumMonthlyAmount = SUBSCRIPTION_PLANS.premium.prices.month.unit_amount / 100;
 
 const SOFTWARE_APPLICATION_JSONLD: Record<string, any> = {
   '@context': 'https://schema.org',
@@ -41,8 +43,8 @@ const SOFTWARE_APPLICATION_JSONLD: Record<string, any> = {
     homepageMarketCopy.description,
   offers: [
     { '@type': 'Offer', name: 'Free', price: 0, priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Pro', price: 59, priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Premium', price: 149, priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro', price: proMonthlyAmount, priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Premium', price: premiumMonthlyAmount, priceCurrency: 'USD' },
   ],
   aggregateRating: undefined,
 };
@@ -67,7 +69,7 @@ const PRODUCT_PRICING_JSONLD: Record<string, any> = {
     {
       '@type': 'Offer',
       name: 'Pro Monthly',
-      price: 59,
+      price: proMonthlyAmount,
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
       url: `${SITE_URL}/pricing`,
@@ -75,7 +77,7 @@ const PRODUCT_PRICING_JSONLD: Record<string, any> = {
     {
       '@type': 'Offer',
       name: 'Premium Monthly',
-      price: 149,
+      price: premiumMonthlyAmount,
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
       url: `${SITE_URL}/pricing`,
@@ -105,7 +107,7 @@ const FAQ_JSONLD: Record<string, any> = {
       name: 'Is Realtors Dashboard free?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yes, we offer a free tier for browsing properties and basic market data. Pro at $59/month unlocks AI deal memos, full comp tables, exports, and developer API access. Premium adds portfolio tools.',
+        text: `Yes, we offer a free tier for browsing properties and basic market data. Pro at $${proMonthlyAmount}/month unlocks AI deal memos, full comp tables, exports, and developer API access. Premium adds portfolio tools.`,
       },
     },
     {
@@ -323,7 +325,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
   },
   '/pricing': {
     title: 'Pricing - Realtors Dashboard',
-    description: 'Choose the plan that fits your needs. Free, Pro, and Premium tiers with AI-powered property analysis, deal memos, and market intelligence.',
+    description: `Compare Free, Pro ($${proMonthlyAmount}/month), and Premium ($${premiumMonthlyAmount}/month). Paid plans start with a 14-day free trial.`,
     ogType: 'website',
     canonicalPath: '/pricing',
     h1: 'Pricing',
@@ -331,8 +333,8 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <p>Three transparent tiers. Paid subscriptions start with a 14-day free trial. Cancel anytime.</p>
       <ul>
         <li><strong>Free:</strong> Browse properties, view market data, and run basic searches. Limited daily search volume.</li>
-        <li><strong>Pro - $59/month:</strong> Unlimited searches, AI deal memos with citations, full comparable-sales tables, CSV/JSON exports, watchlist alerts, and Developer API access (10K requests/day).</li>
-        <li><strong>Premium - $149/month:</strong> Everything in Pro plus portfolio tracking, bulk CSV exports, branded client reports, and higher API quota.</li>
+        <li><strong>Pro - $${proMonthlyAmount}/month:</strong> Unlimited searches, AI deal memos with citations, full comparable-sales tables, CSV/JSON exports, watchlist alerts, and Developer API access (10K requests/day).</li>
+        <li><strong>Premium - $${premiumMonthlyAmount}/month:</strong> Everything in Pro plus portfolio tracking, bulk CSV exports, branded client reports, and higher API quota.</li>
       </ul>
     `,
     jsonLd: PRODUCT_PRICING_JSONLD,
@@ -364,7 +366,7 @@ const STATIC_PAGES: Record<string, PageMeta> = {
       <h2>Opportunity Score</h2>
       <p>${escapeHtml(opportunityScoreMethodology.intro)} <a href="/methodology/opportunity-score">Read how it is computed</a>.</p>
       <h2>Pricing</h2>
-      <p>Free tier for browsing. Pro at $59/month for AI deal memos, exports, and the developer API. Premium for portfolio tools. <a href="${PRO_PRICING_PATH}">See Pro pricing</a>.</p>
+      <p>Free tier for browsing. Pro at $${proMonthlyAmount}/month for AI deal memos, exports, and the developer API. Premium for portfolio tools. <a href="${PRO_PRICING_PATH}">See Pro pricing</a>.</p>
     `,
     jsonLd: FAQ_JSONLD,
   },

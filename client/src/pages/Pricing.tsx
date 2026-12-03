@@ -292,7 +292,7 @@ export default function Pricing() {
     <>
       <SEO 
         title="Pricing - Plans for Every Real Estate Professional"
-        description="Choose the plan that fits your needs. Free to get started, Pro for full access, or Premium for power users. Starting at $59/month."
+        description={`Compare Free, Pro ($${proMonthlyAmount}/month), and Premium ($${premiumMonthlyAmount}/month). Paid plans start with a 14-day free trial.`}
         canonicalUrl="https://realtorsdashboard.com/pricing"
       />
       <ProductJsonLd
@@ -327,17 +327,14 @@ export default function Pricing() {
       
       <main className="container max-w-7xl mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <Badge variant="secondary" className="mb-4">
-            Pricing
-          </Badge>
           <h1 className="text-4xl font-bold tracking-tight mb-4" data-testid="text-pricing-title">
-            Stop Guessing. Start Closing.
+            Pricing
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Try Pro or Premium free for 14 days. No charge until your trial ends, and you can cancel anytime.
+            Pro includes AI deal analysis and API access. Premium adds portfolio tools, bulk exports, and higher API limits.
           </p>
           <p className="mt-3 text-sm text-muted-foreground" data-testid="text-trial-banner">
-            14-day free trial · Cancel anytime · No commitment
+            Paid plans start with a 14-day free trial. Cancel before it ends to avoid a charge.
           </p>
           {user && (
             <p className="mt-4 text-sm text-muted-foreground">
@@ -374,9 +371,6 @@ export default function Pricing() {
           </h2>
           <p className="text-muted-foreground">
             Start with 14 days free. Explore opportunities, review market signals, save properties, and see whether Realtors Dashboard fits your investment or client workflow before you pay.
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            No charge during trial · Cancel anytime · Upgrade only when you are ready
           </p>
         </div>
 
