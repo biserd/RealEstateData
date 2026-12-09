@@ -75,6 +75,16 @@ export const dataCoverage = {
   ],
 };
 
+export const marketExplorerCopy = {
+  title: "NYC Recorded Sales by ZIP | Realtors Dashboard",
+  h1: "NYC Recorded Sales Market Explorer",
+  description: "Find recorded sales, median prices, and transaction counts by NYC ZIP. Each published market report shows the reporting period and available sale records.",
+  intro: "Search an NYC ZIP to find recorded sale prices, transaction counts, and the reporting period for that market. Open a published ZIP report to see individual sale prices and dates.",
+  guidance: "Compare the reporting period and transaction count before comparing median prices. Each report states which geography and sales it covers.",
+  reviewedOn: "2026-12-09",
+  exampleZips: ["10021", "10467", "10301"],
+} as const;
+
 export const opportunityScreenerCopy = {
   title: "NYC Property Opportunity Screener | Realtors Dashboard",
   h1: "NYC Property Opportunity Screener",

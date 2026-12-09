@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearch } from "wouter";
 import { publishedHomepageSnapshot } from "@shared/publishedHomepageSnapshot";
+import { marketExplorerCopy } from "@shared/publicCoverageCopy";
 import { Search, MapPin, TrendingUp, TrendingDown, DollarSign, Home, Activity, Download, Building2, ArrowRight, Globe, Hash, Navigation, Layers, AlertCircle, Database } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -284,15 +285,20 @@ export default function MarketExplorer() {
     <AppLayout>
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="text-page-title">Market Explorer</h1>
-          <p className="text-muted-foreground">
-            Explore published NYC recorded sales by geography. For nationwide indicators, <a className="underline" href="/housing-markets">compare U.S. housing markets</a>.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="text-page-title">{marketExplorerCopy.h1}</h1>
+          <p className="text-muted-foreground">{marketExplorerCopy.intro}</p>
           <div className="mt-4 max-w-3xl rounded-md border bg-muted/30 p-4" data-testid="market-analyst-proof">
-            <h2 className="mb-1 text-sm font-semibold text-foreground">NYC recorded-sale coverage</h2>
+            <h2 className="mb-1 text-sm font-semibold text-foreground">Published NYC ZIP reports</h2>
             <p className="text-sm text-muted-foreground">
-              The {publishedHomepageSnapshot.publishedAt.slice(0, 10)} publication covers {publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units across {publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets. <a className="underline" href="/browse/ny">Browse published NYC ZIP reports and sale records</a>.
+              The {publishedHomepageSnapshot.publishedAt.slice(0, 10)} publication covers {publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units across {publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets.
             </p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {marketExplorerCopy.exampleZips.map(zip => (
+                <li key={zip}><a className="underline" href={`/neighborhood/${zip}?geoType=zip`}>ZIP {zip} recorded sales</a></li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-muted-foreground">{marketExplorerCopy.guidance}</p>
+            <p className="mt-2 text-sm"><a className="underline" href="/browse/ny">Browse all published NYC ZIP reports</a> or <a className="underline" href="/housing-markets">compare U.S. housing markets</a>.</p>
           </div>
         </div>
 

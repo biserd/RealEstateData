@@ -7,7 +7,7 @@ import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
-import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, nycRollingSalesUrl, opportunityScoreMethodology, opportunityScreenerCopy, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
+import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, marketExplorerCopy, nycRollingSalesUrl, opportunityScoreMethodology, opportunityScreenerCopy, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
 import { marketingPages, marketingUpdatedOn, type MarketingPage } from './dataMarketingContent';
 import { isDatabaseBackedPagePath, isPrivatePagePath } from './entityPagePolicy';
 import { publicPropertyPageSql, publicUnitPageSql } from './publicPageEligibility';
@@ -175,7 +175,7 @@ function methodologySectionsHtml(sections: { heading: string; body: string; bull
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-30',
-  '/market-intelligence': '2026-11-27',
+  '/market-intelligence': marketExplorerCopy.reviewedOn,
   '/investment-opportunities': opportunityScreenerCopy.reviewedOn,
   '/about': '2026-11-16',
   '/faq': '2026-11-29',
@@ -246,12 +246,19 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     jsonLd: GUIDES_INDEX_JSONLD,
   },
   '/market-intelligence': {
-    title: 'Market Intelligence - Realtors Dashboard',
-    description: 'Explore published recorded-sales market statistics by geography with sample size, dataset version, source date, and truthful geographic fallbacks.',
+    title: marketExplorerCopy.title,
+    description: marketExplorerCopy.description,
     ogType: 'website',
     canonicalPath: '/market-intelligence',
-    h1: 'Market Intelligence',
-    bodyHtml: `<p>The NYC publication dated ${publishedHomepageSnapshot.publishedAt.slice(0, 10)} covers ${publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets and ${publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units.</p><p><a href="/browse/ny">Browse NYC ZIP reports and recorded sales</a> or <a href="/housing-markets">compare housing indicators across all 50 states and Washington, DC</a>.</p>`,
+    h1: marketExplorerCopy.h1,
+    bodyHtml: `
+      <p>${escapeHtml(marketExplorerCopy.intro)}</p>
+      <h2>Published NYC ZIP reports</h2>
+      <p>The NYC publication dated ${publishedHomepageSnapshot.publishedAt.slice(0, 10)} covers ${publishedHomepageSnapshot.publishedMarketSnapshots} ZIP markets and ${publishedHomepageSnapshot.saleBackedUnits.toLocaleString("en-US")} sale-backed units.</p>
+      <ul>${marketExplorerCopy.exampleZips.map(zip => `<li><a href="/neighborhood/${zip}?geoType=zip">ZIP ${zip} recorded sales</a></li>`).join('')}</ul>
+      <p>${escapeHtml(marketExplorerCopy.guidance)}</p>
+      <p><a href="/browse/ny">Browse all published NYC ZIP reports</a> or <a href="/housing-markets">compare housing indicators across all 50 states and Washington, DC</a>.</p>
+    `,
   },
   '/investment-opportunities': {
     title: opportunityScreenerCopy.title,
