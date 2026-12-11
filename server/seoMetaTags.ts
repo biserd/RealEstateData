@@ -175,7 +175,9 @@ function methodologySectionsHtml(sections: { heading: string; body: string; bull
 
 export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
-  '/': '2026-11-30',
+  '/': '2026-12-10',
+  '/pricing': '2026-12-11',
+  '/release-notes': '2026-12-11',
   '/market-intelligence': marketExplorerCopy.reviewedOn,
   '/investment-opportunities': opportunityScreenerCopy.reviewedOn,
   '/about': '2026-11-16',

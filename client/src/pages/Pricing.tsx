@@ -61,6 +61,7 @@ const PREMIUM_FEATURES = [
 ];
 
 const formatUSD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format;
+const planDifference = "Pro includes the AI Assistant, Deal Memo Generator, up to five active alerts, and developer API access. Premium adds unlimited alerts, a portfolio dashboard, bulk exports, higher API limits, and priority support.";
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false);
@@ -321,7 +322,7 @@ export default function Pricing() {
           { question: "Is there a free trial?", answer: "Yes — every Pro and Premium plan starts with a 14-day free trial. We collect your card up front to reserve your spot, but you won't be charged until the trial ends. Cancel anytime during the trial and you pay nothing." },
           { question: "Can I cancel anytime?", answer: "Yes. Cancel from the billing portal in one click — during your trial or after. If you cancel mid-cycle after the trial, you keep access until the end of the period you've already paid for." },
           { question: "What payment methods do you accept?", answer: "We accept all major credit cards through Stripe, our secure payment processor." },
-          { question: "What's the difference between Pro and Premium?", answer: "Pro gives you unlimited access to all core features including AI assistant, Deal Memo, and 5 active alerts. Premium adds unlimited alerts, portfolio dashboard, bulk exports, Developer API access, and priority support for power users." },
+          { question: "What's the difference between Pro and Premium?", answer: planDifference },
           { question: "Can I upgrade or downgrade later?", answer: "Absolutely! You can change your plan at any time through the billing portal. When upgrading, you'll be charged a prorated amount." },
         ]}
       />
@@ -552,7 +553,7 @@ export default function Pricing() {
             <div>
               <h3 className="font-semibold mb-2">What's the difference between Pro and Premium?</h3>
               <p className="text-muted-foreground">
-                Pro gives you unlimited access to all core features including AI assistant, Deal Memo, and 5 active alerts. Premium adds unlimited alerts, portfolio dashboard, bulk exports, Developer API access, and priority support for power users.
+                {planDifference}
               </p>
             </div>
             <div>
