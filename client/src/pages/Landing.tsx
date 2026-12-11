@@ -152,6 +152,7 @@ export default function Landing() {
 
   const proMonthlyPrice = SUBSCRIPTION_PLANS.pro.prices.month;
   const proMonthlyAmount = proMonthlyPrice.unit_amount / 100;
+  const premiumMonthlyAmount = SUBSCRIPTION_PLANS.premium.prices.month.unit_amount / 100;
 
   const formatNumber = (num: number): string => num.toLocaleString("en-US");
 
@@ -265,7 +266,7 @@ export default function Landing() {
                 </Button>
               </div>
               <p className="mb-3 text-sm text-muted-foreground" data-testid="text-hero-trial">
-                Free for 14 days, then ${proMonthlyAmount}/mo · No charge during trial · Cancel anytime
+                Pro is free for 14 days, then ${proMonthlyAmount}/month. Cancel anytime.
               </p>
               <div id="nyc-property-search" className="mx-auto mt-6 max-w-xl">
                 <p className="mb-2 text-sm font-semibold">Search NYC properties and condo units</p>
@@ -815,15 +816,14 @@ export default function Landing() {
               Ready to Find Your Next Opportunity?
             </h2>
             <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground">
-              Join investors, agents, and analysts using Realtors Dashboard to make 
-              smarter real estate decisions.
+              Pro is ${proMonthlyAmount}/month and Premium is ${premiumMonthlyAmount}/month after a 14-day free trial.
             </p>
             <Button asChild
               size="lg" 
               className="h-12 px-8 text-lg" 
               data-testid="button-cta"
             >
-              <Link href={PRO_PRICING_PATH}>Get Pro for ${proMonthlyAmount}/mo <ArrowRight className="ml-2 h-5 w-5" /></Link>
+              <Link href={PRO_PRICING_PATH}>View Pro Pricing <ArrowRight className="ml-2 h-5 w-5" /></Link>
             </Button>
           </div>
         </section>

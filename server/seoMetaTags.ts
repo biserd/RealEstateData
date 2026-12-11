@@ -152,6 +152,7 @@ const HOMEPAGE_BODY_HTML = `
   <ul>
     ${homepageMarketCopy.access.map(option => `<li><a href="${option.href}">${option.title}</a>. ${option.description}</li>`).join('')}
   </ul>
+  <p>Pro is $${proMonthlyAmount}/month and Premium is $${premiumMonthlyAmount}/month after a 14-day free trial. <a href="${PRO_PRICING_PATH}">View Pro pricing</a>.</p>
 `;
 
 const DEFAULT_META: PageMeta = {

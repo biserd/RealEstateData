@@ -10,7 +10,7 @@ export const SUBSCRIPTION_PLANS = {
     name: "Pro Plan",
     description: "Full access for real estate professionals",
     prices: {
-      month: { id: "price_1TTXmP2MffYVRFnwHUJ4HKuo", unit_amount: 5900, currency: "usd", recurring: { interval: "month" } },
+      month: { id: "price_1UlIPz2MffYVRFnwywWCKNCB", unit_amount: 999, currency: "usd", recurring: { interval: "month" } },
       year: { id: "price_1TTXmP2MffYVRFnw4QxyTFfT", unit_amount: 59000, currency: "usd", recurring: { interval: "year" } },
     },
   },
@@ -19,7 +19,7 @@ export const SUBSCRIPTION_PLANS = {
     name: "Premium Plan",
     description: "Advanced tools for power users and teams",
     prices: {
-      month: { id: "price_1TTXmQ2MffYVRFnw4UdNNZGl", unit_amount: 14900, currency: "usd", recurring: { interval: "month" } },
+      month: { id: "price_1UlIQ72MffYVRFnwtvYMCTzU", unit_amount: 1999, currency: "usd", recurring: { interval: "month" } },
       year: { id: "price_1TTXmQ2MffYVRFnwZBsxx9xF", unit_amount: 149000, currency: "usd", recurring: { interval: "year" } },
     },
   },

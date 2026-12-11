@@ -60,6 +60,8 @@ const PREMIUM_FEATURES = [
   { name: "Priority support", included: true },
 ];
 
+const formatUSD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format;
+
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false);
   const [, setLocation] = useLocation();
@@ -127,8 +129,9 @@ export default function Pricing() {
   const premiumMonthlyAmount = premiumMonthlyPrice.unit_amount / 100;
   const premiumYearlyAmount = premiumYearlyPrice.unit_amount / 100;
   
-  const proYearlySavings = (proMonthlyAmount * 12) - proYearlyAmount;
-  const premiumYearlySavings = (premiumMonthlyAmount * 12) - premiumYearlyAmount;
+  const billingPeriod = isYearly ? "year" : "month";
+  const proCharge = formatUSD(isYearly ? proYearlyAmount : proMonthlyAmount);
+  const premiumCharge = formatUSD(isYearly ? premiumYearlyAmount : premiumMonthlyAmount);
 
   const currentTier = subscription?.tier || "free";
   const isActive = subscription?.status === "active";
@@ -358,11 +361,6 @@ export default function Pricing() {
           <Label htmlFor="billing-toggle" className={isYearly ? "font-semibold" : "text-muted-foreground"}>
             Yearly
           </Label>
-          {isYearly && (
-            <Badge variant="default" className="ml-2">
-              Save up to ${premiumYearlySavings}
-            </Badge>
-          )}
         </div>
 
         <div className="mx-auto mb-10 max-w-3xl text-center" data-testid="pricing-reassurance">
@@ -439,16 +437,11 @@ export default function Pricing() {
               </div>
               <div className="pt-4">
                 <span className="text-4xl font-bold">
-                  ${isYearly ? Math.round(proYearlyAmount / 12) : proMonthlyAmount}
+                  {proCharge}
                 </span>
-                <span className="text-muted-foreground">/month</span>
-                {isYearly && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Billed annually (${proYearlyAmount}/year) - Save ${proYearlySavings}
-                  </p>
-                )}
+                <span className="text-muted-foreground">/{billingPeriod}</span>
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-2" data-testid="text-trial-pro">
-                  Free for 14 days, then ${isYearly ? Math.round(proYearlyAmount / 12) : proMonthlyAmount}/mo · Cancel anytime
+                  Free for 14 days, then {proCharge}/{billingPeriod}. Cancel anytime.
                 </p>
               </div>
             </CardHeader>
@@ -495,16 +488,11 @@ export default function Pricing() {
               </CardDescription>
               <div className="pt-4">
                 <span className="text-4xl font-bold">
-                  ${isYearly ? Math.round(premiumYearlyAmount / 12) : premiumMonthlyAmount}
+                  {premiumCharge}
                 </span>
-                <span className="text-muted-foreground">/month</span>
-                {isYearly && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Billed annually (${premiumYearlyAmount}/year) - Save ${premiumYearlySavings}
-                  </p>
-                )}
+                <span className="text-muted-foreground">/{billingPeriod}</span>
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-2" data-testid="text-trial-premium">
-                  Free for 14 days, then ${isYearly ? Math.round(premiumYearlyAmount / 12) : premiumMonthlyAmount}/mo · Cancel anytime
+                  Free for 14 days, then {premiumCharge}/{billingPeriod}. Cancel anytime.
                 </p>
               </div>
             </CardHeader>
