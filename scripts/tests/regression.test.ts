@@ -193,6 +193,22 @@ test("free tool landing pages have indexable server metadata and sitemap entries
   }
 });
 
+test("release history is present in the canonical HTML before JavaScript runs", async () => {
+  const { getMetaForUrl, getStaticSitemapEntries } = await import("../../server/seoMetaTags");
+  const { releaseNotes, releaseNotesPage } = await import("../../shared/releaseNotes");
+  const meta = await getMetaForUrl("/release-notes");
+  assert.equal(meta?.canonicalPath, "/release-notes");
+  assert.equal(meta?.title, releaseNotesPage.title);
+  assert.equal(meta?.h1, releaseNotesPage.heading);
+  assert.ok(meta?.bodyHtml?.includes(releaseNotesPage.intro));
+  for (const release of releaseNotes) {
+    assert.ok(meta.bodyHtml.includes(release.date));
+    assert.ok(meta.bodyHtml.includes(release.version));
+  }
+  assert.match(meta.bodyHtml, /Developer API Access/);
+  assert.equal(getStaticSitemapEntries().find((entry) => entry.path === "/release-notes")?.lastmod, releaseNotesPage.updatedOn);
+});
+
 test("the published sitemap serves a unique canonical inventory without a database connection", async () => {
   const { getSitemapXml, getPublishedPageFallback, isRetiredPublishedPath, publishedSitemap } = await import("../../server/publishedSitemaps");
   const { publishedHomepageSnapshot } = await import("../../shared/publishedHomepageSnapshot");

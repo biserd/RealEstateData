@@ -5,6 +5,7 @@ import { db } from './db';
 import { sql } from 'drizzle-orm';
 import { GUIDES, getGuide, type Guide } from '@shared/guides';
 import { developerDocs } from '@shared/developerDocs';
+import { releaseNotes, releaseNotesPage } from '@shared/releaseNotes';
 import { homepageMarketCopy } from '@shared/homepageMarketCopy';
 import { publishedHomepageSnapshot } from '@shared/publishedHomepageSnapshot';
 import { aboutCoverageMeta, coverageFaqMeta, coverageQuestions, dataCoverage, marketExplorerCopy, nycRollingSalesUrl, opportunityScoreMethodology, opportunityScreenerCopy, pricePerSqftCalculator, verifiedSalesMethodology } from '@shared/publicCoverageCopy';
@@ -177,7 +178,7 @@ export const SEO_CONTENT_LAST_MODIFIED = '2026-08-30';
 const STATIC_PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-12-10',
   '/pricing': '2026-12-11',
-  '/release-notes': '2026-12-11',
+  '/release-notes': releaseNotesPage.updatedOn,
   '/market-intelligence': marketExplorerCopy.reviewedOn,
   '/investment-opportunities': opportunityScreenerCopy.reviewedOn,
   '/about': '2026-11-16',
@@ -427,11 +428,22 @@ const STATIC_PAGES: Record<string, PageMeta> = {
     h1: 'API Access',
   },
   '/release-notes': {
-    title: 'Release Notes - Realtors Dashboard',
-    description: 'Latest updates, new features, and improvements to the Realtors Dashboard real estate intelligence platform.',
+    title: releaseNotesPage.title,
+    description: releaseNotesPage.description,
     ogType: 'website',
     canonicalPath: '/release-notes',
-    h1: 'Release Notes',
+    h1: releaseNotesPage.heading,
+    bodyHtml: `<p>${escapeHtml(releaseNotesPage.intro)}</p>
+      ${releaseNotes.map((release) => `
+        <section>
+          <h2>${escapeHtml(release.title)}</h2>
+          <p>Version ${escapeHtml(release.version)} · ${escapeHtml(release.date)}</p>
+          <p>${escapeHtml(release.description)}</p>
+          <ul>${release.changes.map((change) => `
+            <li><strong>${escapeHtml(change.title)}</strong>${change.description ? `<p>${escapeHtml(change.description)}</p>` : ''}</li>
+          `).join('')}</ul>
+        </section>
+      `).join('')}`,
   },
   '/compare': {
     title: 'Property Comparison Tool - Realtors Dashboard',
