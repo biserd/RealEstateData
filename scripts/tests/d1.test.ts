@@ -122,3 +122,54 @@ test("unit pages read comparable sales and neighboring units by building", async
     assert.ok(!plan.some(step => step.includes("idx_condo_units_type_hint")), plan.join("\n"));
   }
 });
+
+test("ZIP history calculates the median of the filtered sales, not the mean of annual medians", async t => {
+  const { getZipPriceHistory } = await import("../../server/zipPriceHistory");
+  const local = localD1(":memory:", false);
+  t.after(() => local.close());
+  configureDatabase(local.binding);
+  local.sqlite.exec(`
+    CREATE TABLE properties(id TEXT, zip_code TEXT, sqft INTEGER);
+    CREATE TABLE sales(property_id TEXT, sale_date TEXT, sale_price INTEGER);
+    INSERT INTO properties VALUES ('a','10021',1000),('b','10022',0);
+    INSERT INTO sales VALUES ('a','2023-01-10',100000),('a','2023-01-12',200000),
+      ('a','2023-02-01',300000),('a','2025-12-20',2000000),
+      ('a','2009-12-01',220000),('a','2023-01-01',1),('b','2025-01-01',290000);
+  `);
+  const history = await getZipPriceHistory("10021");
+  assert.equal(history.summary?.totalSales, 4);
+  assert.equal(history.summary?.allTimeMedian, 250000);
+  assert.equal(history.summary?.latestYoyPct, null);
+  assert.equal(history.years[0].p25Price, 150000);
+  assert.equal(history.years[0].p75Price, 250000);
+  assert.equal(history.years[0].medianPpsf, 200);
+  assert.equal((await getZipPriceHistory("10022")).summary?.allTimeMedian, 290000);
+  assert.deepEqual(await getZipPriceHistory("99999"), { years: [], summary: null });
+});
+
+test("ZIP HTML metadata uses the published sample and does not treat ZIP codes as cities", async t => {
+  const { getMetaForUrl } = await import("../../server/seoMetaTags");
+  const { zipReportCopy } = await import("../../shared/zipReportCopy");
+  const local = localD1(":memory:", false);
+  t.after(() => local.close());
+  for (const migration of ["0000_neon_schema.sql", "0001_dataset_publication.sql", "0002_query_indexes.sql"]) {
+    local.sqlite.exec(readFileSync(new URL("../../migrations/d1/" + migration, import.meta.url), "utf8"));
+  }
+  local.sqlite.exec(`
+    INSERT INTO published_dataset_versions(id, environment, status) VALUES ('v', 'production', 'published');
+    INSERT INTO canonical_geographies(id, type, state, zip_code, canonical_name) VALUES ('z','zip','NY','10021','ZIP 10021');
+    INSERT INTO market_snapshots_v2(dataset_version_id, geography_id, period_start, period_end, median_price, transaction_count, source_coverage, confidence)
+      VALUES ('v','z','2026-05-01','2026-11-01',1992750,10,'{}','high');
+    INSERT INTO properties(id,address,city,state,zip_code,property_type,latitude,longitude,last_sale_price,geography_id)
+      VALUES ('p','1 Main St','Manhattan','NY','10021','condo',40.7,-74,750000,'z');
+    INSERT INTO sales(property_id,sale_price,sale_date,match_method) VALUES ('p',750000,datetime('now'),'address');
+  `);
+  configureDatabase(local.binding);
+  const page = await getMetaForUrl("/neighborhood/10021?geoType=zip");
+  const expected = zipReportCopy("10021", { transactionCount: 10, medianPrice: 1992750 });
+  assert.equal(page?.title, expected.title);
+  assert.equal(page?.h1, expected.h1);
+  assert.equal(page?.description, expected.description);
+  assert.match(page?.bodyHtml ?? "", /2026-05-01 through 2026-10-31/);
+  assert.doesNotMatch(JSON.stringify(page?.jsonLd), /addressLocality/);
+});

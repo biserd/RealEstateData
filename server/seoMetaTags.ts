@@ -1,3 +1,4 @@
+import { zipReportCopy } from "@shared/zipReportCopy";
 import { publishedSaleDescription } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH, SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
@@ -1235,7 +1236,7 @@ async function getNeighborhoodMeta(geoId: string, geoType: string): Promise<Page
   try {
     if (geoType !== 'zip' || !/^[0-9]{5}$/.test(geoId)) return null;
     const result = await db.execute(sql`
-      SELECT geography.zip_code, geography.canonical_name, geography.state,
+      SELECT geography.zip_code, geography.state,
         snapshot.median_price, snapshot.median_price_per_sqft, snapshot.transaction_count,
         snapshot.period_start, snapshot.period_end, version.published_at,
         CAST(COUNT(property.id) AS INTEGER) AS public_property_count
@@ -1247,34 +1248,35 @@ async function getNeighborhoodMeta(geoId: string, geoType: string): Promise<Page
       WHERE geography.type = 'zip'
         AND geography.zip_code = ${geoId}
         AND snapshot.transaction_count >= 5
-      GROUP BY geography.zip_code, geography.canonical_name, geography.state,
+      GROUP BY geography.zip_code, geography.state,
         snapshot.median_price, snapshot.median_price_per_sqft, snapshot.transaction_count,
         snapshot.period_start, snapshot.period_end, version.published_at
       LIMIT 1
     `);
     if (result.rows.length === 0) return null;
     const row = result.rows[0] as any;
-    const city = titleCase(row.canonical_name || 'New York');
     const state = row.state || 'NY';
-    const median = row.median_price ? formatPrice(Number(row.median_price)) : null;
-    const transactions = Number(row.transaction_count || 0);
+    const copy = zipReportCopy(geoId, {
+      transactionCount: Number(row.transaction_count),
+      medianPrice: row.median_price == null ? null : Number(row.median_price),
+    });
     const total = Number(row.public_property_count || 0);
-    const period = row.period_end ? String(row.period_end).slice(0, 10) : 'the current publication';
-    const bodyHtml = `<p><strong>ZIP ${escapeHtml(geoId)}</strong> is the published ${escapeHtml(city)}, ${escapeHtml(state)} market area.</p>
-      <ul><li><strong>Recorded transactions in sample:</strong> ${transactions.toLocaleString()}</li>
-      <li><strong>Public property pages:</strong> ${total.toLocaleString()}</li>
-      ${median ? `<li><strong>Median recorded price:</strong> ${escapeHtml(median)}</li>` : ''}</ul>
-      <p>Data period through ${escapeHtml(period)}. This report is based on recorded transactions, not live listings. Dataset updates are manually validated and published.</p>`;
+    // The publication uses an inclusive start and an exclusive end.
+    const end = Date.parse(row.period_end);
+    const period = row.period_start && Number.isFinite(end)
+      ? ` from ${String(row.period_start).slice(0, 10)} through ${new Date(end - 1).toISOString().slice(0, 10)}`
+      : '';
+    const bodyHtml = `<p>${escapeHtml(copy.description)}</p>
+      <p>The benchmark uses recorded transactions${escapeHtml(period)}. It excludes live listings.
+      This ZIP has ${total.toLocaleString('en-US')} published property pages.</p>`;
     return {
-      title: `${geoId} Real Estate Data · ${city} | RD`,
-      description: `ZIP ${geoId}, ${city}: ${transactions.toLocaleString()} recorded sales${median ? `, median ${median}` : ''}. Published source-backed market data through ${period}.`.slice(0, 158),
+      ...copy,
       ogType: 'website',
       canonicalPath: `/neighborhood/${encodeURIComponent(geoId)}?geoType=zip`,
-      h1: `ZIP ${geoId} Market Report — ${city}`,
       bodyHtml,
       jsonLd: {
-        '@context': 'https://schema.org', '@type': 'Place', name: `ZIP ${geoId} — ${city}`,
-        address: { '@type': 'PostalAddress', postalCode: geoId, addressLocality: city, addressRegion: state, addressCountry: 'US' },
+        '@context': 'https://schema.org', '@type': 'Place', name: `ZIP ${geoId}`,
+        address: { '@type': 'PostalAddress', postalCode: geoId, addressRegion: state, addressCountry: 'US' },
       },
     };
   } catch (err) {

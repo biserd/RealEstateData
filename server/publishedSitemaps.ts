@@ -1,3 +1,4 @@
+import { zipReportCopy } from "../shared/zipReportCopy";
 import { publishedSaleDescription } from "../shared/publishedSaleDescription";
 import snapshotData from "./publishedSitemapSnapshot.json";
 import { getStaticSitemapEntries, type PageMeta } from "./seoMetaTags";
@@ -19,7 +20,7 @@ const retiredUnitsByPublication = new Map([
 ]);
 const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const publishedDate = publishedSitemap.publishedAt.slice(0, 10);
-const crawlLinksUpdatedAt = "2026-11-13";
+const zipReportUpdatedAt = "2026-12-18";
 const saleRecordUpdatedAt = "2026-11-27";
 type Entry = { path: string; lastmod: string };
 const sections = new Map<string, Entry[]>();
@@ -33,7 +34,7 @@ function addSection(path: string, records: SitemapRecord[]) {
   sections.set(path, records.map(([path, lastmod]) => {
     const updated = /^\/(?:unit|properties)\//.test(path) ? saleRecordUpdatedAt
       : path === "/browse/ny" ? "2026-11-30"
-      : path.startsWith("/neighborhood/") ? crawlLinksUpdatedAt : lastmod;
+      : path.startsWith("/neighborhood/") ? zipReportUpdatedAt : lastmod;
     return { path, lastmod: lastmod > updated ? lastmod : updated };
   }));
   for (const record of records) entriesByPath.set(record[0], record);
@@ -131,6 +132,16 @@ export function getPublishedPageFallback(pathname: string, search: string): Page
   const record = entriesByPath.get(pathname + (neighborhood ? "?geoType=zip" : ""));
   if (!record) return;
   const [path, , label, salePrice, saleDate] = record;
+  const reportZip = neighborhoodPath.exec(pathname)?.[1];
+  if (reportZip) {
+    return {
+      ...zipReportCopy(reportZip),
+      canonicalPath: path,
+      ogType: "website",
+      bodyHtml: `<p>${escapeSitemapXml(label)}. NYC public records published ${publishedDate}. ` +
+        '<a href="/methodology/data-coverage">Data coverage and sources</a></p>',
+    };
+  }
   const zip = label.match(labelZip)?.[1];
   const zipReport = zip && `/neighborhood/${zip}?geoType=zip`;
   const related = zip && salePrice && saleDate
@@ -142,7 +153,7 @@ export function getPublishedPageFallback(pathname: string, search: string): Page
   return {
     title: `${label} | Realtors Dashboard`,
     h1: label,
-    description: neighborhood ? `${label}. ${sale}` : publishedSaleDescription(path.startsWith("/unit/") ? "unit" : "property", label),
+    description: publishedSaleDescription(path.startsWith("/unit/") ? "unit" : "property", label),
     canonicalPath: path,
     lastTransfer: salePrice && saleDate ? { salePrice, saleDate } : undefined,
     ogType: "website",

@@ -1,3 +1,4 @@
+import { zipReportCopy } from "@shared/zipReportCopy";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearch, useLocation } from "wouter";
@@ -264,8 +265,11 @@ export default function NeighborhoodReport() {
     return numA - numB;
   });
 
-  const seoTitle = `${data.geoName} ${data.geoType === "zip" ? "ZIP Code" : "Neighborhood"} Report - Grade ${data.grade} | Realtors Dashboard`;
-  const seoDesc = `${data.geoName} neighborhood report card. Grade ${data.grade} (${data.gradeScore}/100) based on ${data.propertyCount} properties.${data.market?.medianPrice ? ` Median price ${formatPrice(data.market.medianPrice)}.` : ""} Development, safety, transit, amenities, flood risk, and building health indicators.`;
+  const copy = publishedZip ? zipReportCopy(publishedZip, data.market) : null;
+  const trend = data.market?.trend3m ?? data.market?.trend6m;
+  const trendPeriod = data.market?.trend3m == null && data.market?.trend6m != null ? "6mo" : "3mo";
+  const seoTitle = copy?.title ?? `${data.geoName} Neighborhood Report - Grade ${data.grade} | Realtors Dashboard`;
+  const seoDesc = copy?.description ?? `${data.geoName} neighborhood report card. Grade ${data.grade} (${data.gradeScore}/100) based on ${data.propertyCount} properties.${data.market?.medianPrice ? ` Median price ${formatPrice(data.market.medianPrice)}.` : ""} Development, safety, transit, amenities, flood risk, and building health indicators.`;
   const canonicalPath = `/neighborhood/${encodeURIComponent(data.geoId)}?geoType=${encodeURIComponent(data.geoType)}`;
 
   return (
@@ -294,7 +298,7 @@ export default function NeighborhoodReport() {
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight md:text-3xl" data-testid="text-neighborhood-name">
-                {data.geoName}
+                {copy?.h1 ?? data.geoName}
               </h1>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <Badge variant="outline" data-testid="badge-grade-score">{data.gradeScore}/100</Badge>
@@ -323,13 +327,14 @@ export default function NeighborhoodReport() {
           </Card>
         ) : null}
 
+        {copy && data.market && <p className="mb-4 text-sm text-muted-foreground">{copy.description}</p>}
         {data.market && (
           <div className="mb-8 grid grid-cols-2 gap-3 md:gap-4 md:grid-cols-4">
             <MarketStatsCard
               label="Median Price"
-              value={formatPrice(data.market.medianPrice || 0)}
-              trend={data.market.trend3m || undefined}
-              trendLabel="3mo"
+              value={data.market.medianPrice == null ? "N/A" : formatPrice(data.market.medianPrice)}
+              trend={trend ?? undefined}
+              trendLabel={trendPeriod}
               icon={<DollarSign className="h-5 w-5" />}
             />
             <MarketStatsCard
@@ -338,14 +343,14 @@ export default function NeighborhoodReport() {
               icon={<Home className="h-5 w-5" />}
             />
             <MarketStatsCard
-              label="Property Count"
-              value={data.propertyCount}
+              label={copy && data.market.transactionCount != null ? "Sample sales" : "Property Count"}
+              value={(copy && data.market.transactionCount != null) ? data.market.transactionCount : data.propertyCount}
               icon={<Building2 className="h-5 w-5" />}
             />
             <MarketStatsCard
-              label="3mo Trend"
-              value={`${(data.market.trend3m || 0) >= 0 ? "+" : ""}${(data.market.trend3m || 0).toFixed(1)}%`}
-              icon={data.market.trend3m && data.market.trend3m >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
+              label={`${trendPeriod} Trend`}
+              value={trend == null ? "N/A" : `${trend > 0 ? "+" : ""}${trend.toFixed(1)}%`}
+              icon={!trend ? <Minus className="h-5 w-5" /> : trend > 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
             />
           </div>
         )}
@@ -408,14 +413,14 @@ export default function NeighborhoodReport() {
                       </Badge>
                       {summary.allTimeMedian && (
                         <Badge variant="outline" data-testid="badge-trend-alltime-median">
-                          All-time median {formatPrice(summary.allTimeMedian)}
+                          Median across all years ${summary.allTimeMedian.toLocaleString("en-US")}
                         </Badge>
                       )}
                     </div>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Yearly median sale price and transaction volume for ZIP {priceTrends.geoId}, sourced from verified deed records.
+                  The history includes sales from $50,000 to $50 million linked to properties in ZIP {priceTrends.geoId} since 2010. The middle 50% shows the 25th to 75th percentile for each year.
                 </p>
               </CardHeader>
               <CardContent>
@@ -469,7 +474,7 @@ export default function NeighborhoodReport() {
                         <th className="text-right py-2 px-3 font-medium">Sales</th>
                         <th className="text-right py-2 px-3 font-medium">Median</th>
                         <th className="text-right py-2 px-3 font-medium">$/sqft</th>
-                        <th className="text-right py-2 px-3 font-medium">Range</th>
+                        <th className="text-right py-2 px-3 font-medium">Middle 50%</th>
                         <th className="text-right py-2 pl-3 font-medium">YoY</th>
                       </tr>
                     </thead>

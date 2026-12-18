@@ -673,3 +673,20 @@ test("marketing pages advertise working data interfaces and are canonical sitema
   assert.match(mcp, /https:\/\/realtorsdashboard\.com\/mcp/);
   assert.equal(findDataMarketingPage("/business/unknown"), undefined);
 });
+
+test("published ZIP reports keep the same heading in live and fallback documents", async () => {
+  const { zipReportCopy } = await import("../../shared/zipReportCopy");
+  const { getPublishedPageFallback, publishedZipLinks } = await import("../../server/publishedSitemaps");
+  for (const { path } of publishedZipLinks) {
+    const { pathname, search } = new URL(path, "https://realtorsdashboard.com");
+    const zip = pathname.split("/").pop()!;
+    const copy = zipReportCopy(zip, { transactionCount: 10, medianPrice: 1992750 });
+    const fallback = getPublishedPageFallback(pathname, search);
+    assert.equal(fallback?.h1, copy.h1);
+    assert.equal(fallback?.title, copy.title);
+    assert.equal(fallback?.canonicalPath, path);
+    for (const value of [copy.h1, copy.description, copy.title]) assert.equal(value.split(zip).length, 2);
+    assert.ok(copy.description.includes("$1,992,750"));
+    assert.ok(!fallback?.description.includes("$"));
+  }
+});
