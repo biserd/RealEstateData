@@ -1,9 +1,9 @@
-import { publishedSaleDescription } from "@shared/publishedSaleDescription";
+import { salePageCopy } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import { useState, useMemo, useEffect } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { extractPropertyIdFromSlug, extractLocationFromSlug, formatPropertyAddress, formatFullAddress } from "@/lib/propertySlug";
+import { extractPropertyIdFromSlug, extractLocationFromSlug, formatPropertyAddress } from "@/lib/propertySlug";
 import { getPropertyUrl } from "@/lib/propertySlug";
 import { SEO } from "@/components/SEO";
 import { PropertyJsonLd } from "@/components/PropertyJsonLd";
@@ -480,11 +480,7 @@ export default function PropertyDetail() {
     }
   };
 
-  const fullAddress = formatFullAddress(property);
-  const seoTitle = property.address 
-    ? `${fullAddress} - Property Details`
-    : "Property Details";
-  const seoDescription = publishedSaleDescription("property", fullAddress);
+  const { h1, title: seoTitle, description: seoDescription } = salePageCopy("property", property);
 
   return (
     <>
@@ -499,7 +495,7 @@ export default function PropertyDetail() {
           { name: "Home", url: "/" },
           { name: STATE_NAMES[property.state] || property.state, url: `/browse/${property.state.toLowerCase()}` },
           { name: property.city, url: `/browse/${property.state.toLowerCase()}/${encodeURIComponent(property.city)}` },
-          { name: formatPropertyAddress(property), url: getPropertyUrl(property) },
+          { name: h1, url: getPropertyUrl(property) },
         ]}
       />
       <AppLayout showSearch={false}>
@@ -518,7 +514,7 @@ export default function PropertyDetail() {
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1 min-w-0">
                 <h1 className="text-xl font-semibold tracking-tight" data-testid="text-property-address">
-                  {formatPropertyAddress(property)}
+                  {h1}
                 </h1>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MapPin className="h-4 w-4" />

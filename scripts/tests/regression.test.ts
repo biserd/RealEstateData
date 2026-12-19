@@ -690,3 +690,20 @@ test("published ZIP reports keep the same heading in live and fallback documents
     assert.ok(!fallback?.description.includes("$"));
   }
 });
+
+test("NYC sale titles keep the ZIP and the exact apartment identifier after page load", async () => {
+  const { salePageCopy, unitSalePageCopy } = await import("../../shared/publishedSaleDescription");
+  const unit = { buildingDisplayAddress: "368 CONVENT AVENUE", borough: "MANHATTAN", zipCode: "10031", unitDesignation: "2S" };
+  const fromDisplay = unitSalePageCopy({ ...unit, unitDisplayAddress: "368 CONVENT AVENUE, Unit 2S" });
+  assert.deepEqual(fromDisplay, unitSalePageCopy(unit));
+  assert.equal(fromDisplay.title, "368 Convent Avenue, Unit 2S · 10031 | Realtors Dashboard");
+  assert.equal(fromDisplay.h1, "368 Convent Avenue, Unit 2S");
+  assert.match(fromDisplay.description, /Unit 2S, Manhattan 10031/);
+  const property = salePageCopy("property", { address: "135 ST MARKS AVENUE", city: "Brooklyn", state: "NY", zipCode: "11238" });
+  assert.equal(property.title, "135 St Marks Avenue · 11238 | Realtors Dashboard");
+  assert.equal(property.h1, "135 St Marks Avenue");
+  assert.match(property.description, /Brooklyn, NY 11238/);
+  assert.equal(salePageCopy("property", { address: "1 MAIN STREET", unit: "PHB" }).h1, "1 Main Street, Apt PHB");
+  assert.equal(salePageCopy("property", { address: "1 MAIN STREET", unit: "#2B" }).h1, "1 Main Street, #2B");
+  assert.doesNotMatch(unitSalePageCopy({}).title, /null|undefined| · /);
+});

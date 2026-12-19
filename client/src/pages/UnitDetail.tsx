@@ -1,4 +1,4 @@
-import { publishedSaleDescription } from "@shared/publishedSaleDescription";
+import { unitSalePageCopy } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH } from "@shared/subscriptionPlans";
 import "../typography.css";
 import { useParams, useLocation, Link } from "wouter";
@@ -667,11 +667,7 @@ export default function UnitDetail() {
     ? unit.unitDesignation 
     : unit.unitBbl.slice(-4);
 
-  const seoTitle = `${unit.unitDisplayAddress || (unit.buildingDisplayAddress + ", " + unitTitle)} | ${unit.borough || "NYC"} Condo | Realtors Dashboard`;
-  const seoDescription = publishedSaleDescription("unit", [
-    unit.unitDisplayAddress || `${unit.buildingDisplayAddress}, ${unitTitle}`,
-    [unit.borough, unit.zipCode].filter(Boolean).join(" "),
-  ].filter(Boolean).join(", "));
+  const { h1, title: seoTitle, description: seoDescription } = unitSalePageCopy(unit);
 
   return (
     <AppLayout>
@@ -681,7 +677,7 @@ export default function UnitDetail() {
         canonicalUrl={`https://realtorsdashboard.com${(unit as any).slug ? `/unit/${(unit as any).slug}` : `/unit/${unit.unitBbl}`}`}
       />
       <ResidenceJsonLd
-        name={unit.unitDisplayAddress || `${unit.buildingDisplayAddress}, ${unitTitle}`}
+        name={h1}
         description={seoDescription}
         streetAddress={unit.buildingDisplayAddress || undefined}
         addressLocality={unit.borough || undefined}
@@ -715,7 +711,7 @@ export default function UnitDetail() {
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="space-y-1">
                     <h1 className="text-xl font-semibold tracking-tight" data-testid="text-unit-title">
-                      {unit.unitDisplayAddress || `${unit.buildingDisplayAddress}, ${unitTitle}`}
+                      {h1}
                     </h1>
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <MapPin className="h-4 w-4" />

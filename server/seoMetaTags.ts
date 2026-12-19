@@ -1,5 +1,5 @@
 import { zipReportCopy } from "@shared/zipReportCopy";
-import { publishedSaleDescription } from "@shared/publishedSaleDescription";
+import { salePageCopy, unitSalePageCopy } from "@shared/publishedSaleDescription";
 import { PRO_PRICING_PATH, SUBSCRIPTION_PLANS } from "@shared/subscriptionPlans";
 import { percentile, roundedInteger } from "../shared/sqliteAnalytics";
 import { db } from './db';
@@ -691,20 +691,17 @@ async function getUnitMeta(unitBbl: string): Promise<PageMeta | null> {
     const borough = row.borough ? titleCase(row.borough) : '';
     const zip = row.zip_code || '';
     const buildingAddr = row.building_display_address ? titleCase(row.building_display_address) : 'Building';
-    const displayAddress = row.unit_display_address
-      ? titleCase(row.unit_display_address)
-      : `${buildingAddr}${row.unit_designation ? `, ${row.unit_designation}` : ''}`;
-
+    const { h1: displayAddress, title, description } = unitSalePageCopy({
+      unitDisplayAddress: row.unit_display_address, buildingDisplayAddress: row.building_display_address,
+      unitDesignation: row.unit_designation, borough, zipCode: zip,
+    });
     const locationParts = [borough, zip].filter(Boolean).join(' ');
-    const title = `${displayAddress}${zip ? ` · ${zip}` : ''} | Realtors Dashboard`;
 
     const beds = row.beds ? Number(row.beds) : null;
     const baths = row.baths ? Number(row.baths) : null;
     const sqftNum = row.sqft ? Number(row.sqft) : null;
     const medianPrice = stats.median_price ? Number(stats.median_price) : null;
     const buildingSaleCount = stats.sale_count ? Number(stats.sale_count) : 0;
-
-    const description = publishedSaleDescription("unit", [displayAddress, locationParts].filter(Boolean).join(", "));
 
     // Build the noscript body — this is what crawlers actually index.
     const factsList = [
@@ -917,7 +914,7 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
   try {
     const propertyId = extractPropertyId(slug);
     const result = await db.execute(sql`
-      SELECT id, address, city, state, zip_code, property_type, estimated_value,
+      SELECT id, address, unit, city, state, zip_code, property_type, estimated_value,
              last_sale_price, last_sale_date, sqft, beds, baths, year_built,
              opportunity_score, latitude, longitude,
              (SELECT published_at FROM current_published_dataset ORDER BY published_at DESC NULLS LAST LIMIT 1) AS published_at
@@ -972,7 +969,9 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
     const comps = (compsRes as any).rows as any[];
     const zipStats = ((zipStatsRes as any).rows[0] || {}) as any;
 
-    const address = titleCase(row.address || 'Property');
+    const { h1: address, title, description } = salePageCopy("property", {
+      address: row.address, unit: row.unit, city: row.city, state: row.state, zipCode: row.zip_code,
+    });
     const city = row.city ? titleCase(row.city) : '';
     const state = row.state || '';
     const zip = row.zip_code || '';
@@ -990,10 +989,7 @@ async function getPropertyMeta(slug: string): Promise<PageMeta | null> {
     const yearBuilt = row.year_built ? Number(row.year_built) : null;
     const score = row.opportunity_score ? Number(row.opportunity_score) : null;
 
-    const locationParts = [city, state, zip].filter(Boolean).join(', ');
-    const title = `${address}${zip ? ` · ${zip}` : ''} | Realtors Dashboard`;
-
-    const description = publishedSaleDescription("property", [address, locationParts].filter(Boolean).join(", "));
+    const locationParts = [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 
     const factsHtml = [
       type ? `<li><strong>Property type:</strong> ${escapeHtml(type)}</li>` : '',
